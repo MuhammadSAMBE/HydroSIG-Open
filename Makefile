@@ -1,0 +1,56 @@
+# HydroSIG Open : commandes du projet.
+# « make tout » reconstruit l'ensemble de la chaîne ; « make aide » liste les commandes.
+
+DC := docker compose --env-file .env -f docker/docker-compose.yml
+UV := uv run
+
+.DEFAULT_GOAL := aide
+.PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
+	lint formater tests tout nettoyer
+
+aide: ## Affiche cette aide
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+.env:
+	@python3 -c "import secrets, pathlib; \
+	t = pathlib.Path('.env.example').read_text(encoding='utf-8'); \
+	t = t.replace('a_remplacer', secrets.token_urlsafe(18), 1); \
+	t = t.replace('a_remplacer', secrets.token_urlsafe(18), 1); \
+	pathlib.Path('.env').write_text(t, encoding='utf-8')"
+	@echo ".env créé avec des mots de passe aléatoires (fichier ignoré par Git)."
+
+installer: .env ## Installe l'environnement Python (uv) et crée le fichier .env
+	uv sync
+
+bdd-demarrer: .env ## Lance la base PostGIS (Docker) et attend qu'elle soit prête
+	$(DC) up -d --wait postgis
+
+bdd-arreter: ## Arrête les conteneurs (les données sont conservées)
+	$(DC) --profile admin stop
+
+bdd-reinitialiser: ## Supprime les conteneurs ET le volume de données
+	$(DC) --profile admin down -v
+
+pgadmin: .env ## Lance pgAdmin (http://localhost:5050 par défaut)
+	$(DC) --profile admin up -d --wait
+
+verifier-bdd: ## Vérifie la connexion à PostGIS
+	$(UV) hydrosig verifier-bdd
+
+lint: ## Analyse statique et contrôle du formatage (ruff)
+	$(UV) ruff check .
+	$(UV) ruff format --check .
+
+formater: ## Formate le code Python (ruff)
+	$(UV) ruff check --fix .
+	$(UV) ruff format .
+
+tests: ## Lance les tests (pytest)
+	$(UV) pytest
+
+tout: installer bdd-demarrer verifier-bdd lint tests ## Chaîne complète (enrichie à chaque étape)
+
+nettoyer: ## Supprime les sorties générées et les caches
+	rm -rf sorties .pytest_cache .ruff_cache
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

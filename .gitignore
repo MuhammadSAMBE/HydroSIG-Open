@@ -1,0 +1,24 @@
+# Documents personnels de candidature : ne jamais commiter
+candidature/
+~$*
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Données téléchargées et sorties générées (reproductibles via make)
+03_donnees/brut/
+sorties/
+
+# Système et éditeurs
+.DS_Store
+.vscode/
+.idea/
