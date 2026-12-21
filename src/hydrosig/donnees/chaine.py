@@ -9,7 +9,7 @@ from pathlib import Path
 
 from hydrosig.bdd import connexion
 from hydrosig.config import DOSSIER_SORTIES
-from hydrosig.donnees.chargement import charger_reseau
+from hydrosig.donnees.chargement import charger_mnt, charger_reseau
 from hydrosig.donnees.configuration import Configuration
 from hydrosig.donnees.degradation import Degradeur
 from hydrosig.donnees.generateur import Generateur, Reseau
@@ -64,6 +64,7 @@ def generer(config: Configuration, origine: str = "fige", charger: bool = True) 
     if charger:
         with connexion() as conn:
             bilan["base"] = charger_reseau(conn, resultat.base)
+            bilan["base"]["dalles_mnt"] = charger_mnt(conn, donnees.dossier / "mnt.tif")
     (DOSSIER_DONNEES / "bilan_generation.json").write_text(
         json.dumps(bilan, ensure_ascii=False, indent=2), encoding="utf-8"
     )

@@ -35,7 +35,13 @@ def _date_fr(valeur) -> str:
     return valeur.strftime("%d/%m/%Y")
 
 
+def _pourcent(valeur, decimales: int = 1) -> str:
+    """Proportion (0 à 1) en pourcentage à la française."""
+    return "-" if valeur is None else _nombre_fr(valeur * 100, decimales) + " %"
+
+
 _environnement.filters["fr"] = _nombre_fr
+_environnement.filters["pct"] = _pourcent
 _environnement.filters["date_fr"] = _date_fr
 
 

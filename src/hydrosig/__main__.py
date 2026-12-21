@@ -86,6 +86,12 @@ def _integrer(_: argparse.Namespace) -> None:
     integrer()
 
 
+def _controler(args: argparse.Namespace) -> None:
+    from hydrosig.controles.chaine import controler
+
+    controler(corriger=not args.sans_correction)
+
+
 Commande = tuple[str, Callable[[argparse.Namespace], None], list[tuple[str, dict]]]
 
 COMMANDES: dict[str, Commande] = {
@@ -119,6 +125,16 @@ COMMANDES: dict[str, Commande] = {
         "intègre les relevés, récolements DXF et plans scannés reçus du terrain",
         _integrer,
         [],
+    ),
+    "controler": (
+        "contrôle la base, corrige les défauts sûrs et produit le rapport qualité",
+        _controler,
+        [
+            (
+                "--sans-correction",
+                {"action": "store_true", "help": "signaler sans corriger automatiquement"},
+            )
+        ],
     ),
 }
 

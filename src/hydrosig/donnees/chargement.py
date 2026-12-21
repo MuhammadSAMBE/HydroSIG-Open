@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+from pathlib import Path
 
 import pandas as pd
 import psycopg
@@ -34,6 +35,23 @@ def _colonne(table: pd.DataFrame, nom: str) -> list:
 def _identifiants(cur: psycopg.Cursor, table: str, cle: str) -> dict[str, int]:
     cur.execute(f"SELECT code, {cle} FROM reseau.{table}")
     return dict(cur.fetchall())
+
+
+def charger_mnt(conn: psycopg.Connection, chemin: Path) -> int:
+    """Charge le MNT dans ref.mnt en dalles de 100 x 100 pixels ; renvoie le nombre de dalles."""
+    with conn.cursor() as cur:
+        # Lecture d'un GeoTIFF en mémoire : le pilote GDAL doit être autorisé pour la session.
+        cur.execute("SET LOCAL postgis.gdal_enabled_drivers = 'GTiff'")
+        cur.execute("TRUNCATE ref.mnt RESTART IDENTITY")
+        cur.execute(
+            "INSERT INTO ref.mnt (rast) "
+            "SELECT ST_Tile(ST_SetSRID(ST_FromGDALRaster(%s), 2154), 100, 100)",
+            (chemin.read_bytes(),),
+        )
+        cur.execute("SELECT count(*) FROM ref.mnt")
+        dalles = cur.fetchone()[0]
+    journal.info("MNT chargé : %d dalles", dalles)
+    return dalles
 
 
 def charger_reseau(conn: psycopg.Connection, reseau: Reseau) -> dict[str, int]:

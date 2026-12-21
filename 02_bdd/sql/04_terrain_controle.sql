@@ -39,6 +39,8 @@ CREATE TABLE terrain.releve (
     ecart_xy_m numeric(7, 3),
     ecart_z_tn_m numeric(7, 3),
     ecart_radier_m numeric(7, 3),
+    incertitude_xy_avant_m numeric(5, 2),
+    incertitude_z_avant_m numeric(5, 2),
     statut text NOT NULL DEFAULT 'NON_APPARIE'
         CHECK (statut IN ('APPARIE', 'NON_APPARIE', 'REJETE')),
     motif text,
@@ -61,6 +63,8 @@ COMMENT ON COLUMN terrain.releve.methode_appariement IS 'CODE (numéro de regard
 COMMENT ON COLUMN terrain.releve.ecart_xy_m IS 'Écart planimétrique entre la position en base avant intégration et le levé (m)';
 COMMENT ON COLUMN terrain.releve.ecart_z_tn_m IS 'Cote tampon levée moins cote terrain en base avant intégration (m)';
 COMMENT ON COLUMN terrain.releve.ecart_radier_m IS 'Cote radier levée moins cote radier en base avant intégration (m)';
+COMMENT ON COLUMN terrain.releve.incertitude_xy_avant_m IS 'Incertitude XY déclarée en base avant intégration (m)';
+COMMENT ON COLUMN terrain.releve.incertitude_z_avant_m IS 'Incertitude Z déclarée en base avant intégration (m)';
 COMMENT ON COLUMN terrain.releve.statut IS 'APPARIE, NON_APPARIE ou REJETE';
 COMMENT ON COLUMN terrain.releve.motif IS 'Motif du rejet ou du non-appariement';
 COMMENT ON COLUMN terrain.releve.geom IS 'Position levée, Lambert 93';
@@ -145,6 +149,7 @@ CREATE TABLE controle.anomalie (
     table_objet text NOT NULL,
     id_objet bigint,
     code_objet text,
+    code_lie text,
     message text NOT NULL,
     valeur numeric,
     statut text NOT NULL DEFAULT 'A_TRAITER' REFERENCES ref.statut_anomalie,
@@ -157,6 +162,7 @@ COMMENT ON COLUMN controle.anomalie.code_regle IS 'Règle en défaut';
 COMMENT ON COLUMN controle.anomalie.table_objet IS 'Table de l''objet concerné';
 COMMENT ON COLUMN controle.anomalie.id_objet IS 'Identifiant technique de l''objet';
 COMMENT ON COLUMN controle.anomalie.code_objet IS 'Code métier de l''objet';
+COMMENT ON COLUMN controle.anomalie.code_lie IS 'Objet de référence : original d''un doublon, nœud concerné, point levé';
 COMMENT ON COLUMN controle.anomalie.message IS 'Description lisible de l''anomalie';
 COMMENT ON COLUMN controle.anomalie.valeur IS 'Valeur mesurée (écart, pente, distance)';
 COMMENT ON COLUMN controle.anomalie.statut IS 'Suivi du traitement';

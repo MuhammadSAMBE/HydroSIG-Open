@@ -6,8 +6,8 @@ UV := uv run
 
 .DEFAULT_GOAL := aide
 .PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
-	bdd-init dictionnaire diagrammes telecharger figer-extrait donnees integration raepa lint \
-	formater tests tout nettoyer
+	bdd-init dictionnaire diagrammes telecharger figer-extrait donnees integration controles \
+	raepa lint formater tests tout nettoyer
 
 aide: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -60,6 +60,9 @@ donnees: ## Génère le réseau fictif, les livrables terrain et charge la base 
 integration: ## Intègre relevés GNSS, récolements DXF et plan scanné, rapport HTML
 	$(UV) hydrosig integrer
 
+controles: ## Contrôle qualité, corrections automatiques, rapport ISO 19157 et couche QGIS
+	$(UV) hydrosig controler
+
 raepa: ## Exporte le patrimoine au format RAEPA v1.1 (GeoPackage et Shapefile)
 	$(UV) hydrosig export-raepa
 
@@ -74,7 +77,7 @@ formater: ## Formate le code Python (ruff)
 tests: ## Lance les tests (pytest)
 	$(UV) pytest
 
-tout: installer bdd-demarrer bdd-init donnees integration raepa lint tests ## Chaîne complète
+tout: installer bdd-demarrer bdd-init donnees integration controles raepa lint tests ## Chaîne complète
 
 nettoyer: ## Supprime les sorties générées et les caches
 	rm -rf sorties .pytest_cache .ruff_cache

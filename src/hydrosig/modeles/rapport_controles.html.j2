@@ -1,0 +1,94 @@
+{% extends "base.html.j2" %}
+{% block titre %}Rapport de contrôle qualité du patrimoine{% endblock %}
+{% block contenu %}
+{% set non_conformes = elements | rejectattr('conforme') | list %}
+<section>
+  <h2>Synthèse</h2>
+  <p>Contrôle n° {{ bilan.id_execution }} du {{ date_controle }} : {{ resultats | length }} règles sur les regards, ouvrages et canalisations de la base.</p>
+  <div class="chiffres">
+    <div class="chiffre"><b>{{ bilan.anomalies }}</b><span>anomalies détectées</span></div>
+    <div class="chiffre"><b>{{ bilan.corrigees_auto }}</b><span>corrigées automatiquement</span></div>
+    <div class="chiffre"><b>{{ bilan.restantes }}</b><span>restent à traiter</span></div>
+    <div class="chiffre"><b class="{{ 'ok' if not non_conformes else 'bloquant' }}">{{ elements | length - non_conformes | length }} / {{ elements | length }}</b><span>éléments de qualité conformes après correction</span></div>
+  </div>
+  {% if non_conformes %}
+  <p>Le lot n'est pas livrable en l'état : {{ non_conformes | map(attribute='element') | join(' ; ') }}.</p>
+  {% else %}
+  <p class="ok">Tous les éléments de qualité respectent leur seuil après correction.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Localisation</h2>
+  <img src="carte_anomalies.png" alt="Carte des anomalies" style="max-width:100%;">
+  <p class="note">Couche détaillée pour QGIS : <code>anomalies.gpkg</code> (style par gravité intégré).</p>
+</section>
+
+<section>
+  <h2>Qualité des données (ISO 19157)</h2>
+  <p>Taux d'erreur = objets en défaut / objets contrôlés, cumulés sur les règles de l'élément. Seuils fixés dans <code>05_controles/regles.yml</code>.</p>
+  <table>
+    <tr><th>Élément de qualité</th><th class="n">Contrôles</th><th class="n">Défauts</th><th class="n">Taux avant</th><th class="n">Restants</th><th class="n">Taux après</th><th class="n">Seuil</th><th>Résultat</th></tr>
+    {% for e in elements %}
+    <tr><td>{{ e.element }}<br><span class="note">{{ e.regles | join(', ') }}</span></td>
+        <td class="n">{{ e.controles | fr }}</td><td class="n">{{ e.anomalies }}</td><td class="n">{{ e.taux_avant | pct(2) }}</td>
+        <td class="n">{{ e.restantes }}</td><td class="n">{{ e.taux_apres | pct(2) }}</td><td class="n">{{ e.seuil | pct(1) }}</td>
+        <td class="{{ 'ok' if e.conforme else 'bloquant' }}">{{ 'Conforme' if e.conforme else 'Non conforme' }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>Résultats par règle</h2>
+  <table>
+    <tr><th>Règle</th><th>Libellé</th><th>Gravité</th><th class="n">Contrôlés</th><th class="n">Anomalies</th><th class="n">Corrigées</th><th class="n">Restantes</th></tr>
+    {% for r in resultats %}
+    <tr><td><code>{{ r.code }}</code></td><td>{{ r.libelle }}</td>
+        <td class="{{ 'bloquant' if r.gravite == 'BLOQUANTE' else ('alerte' if r.gravite == 'MAJEURE' else '') }}">{{ r.gravite | capitalize }}</td>
+        <td class="n">{{ r.population | fr }}</td><td class="n">{{ r.anomalies }}</td><td class="n">{{ r.corrigees }}</td><td class="n">{{ r.restantes }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">Corrections automatiques : extrémité recollée sur son nœud jusqu'à {{ (seuils.correction_accrochage_max_m * 100) | fr }} cm,
+     canalisation en double supprimée (branchements et interventions reportés sur l'original), regard en double sans canalisation supprimé.
+     Chaque correction est tracée avec les valeurs avant et après dans <code>controle.correction</code>.</p>
+</section>
+
+{% if evaluation %}
+<section>
+  <h2>Taux de détection</h2>
+  <p>Le réseau étant fictif, les erreurs injectées sont connues : la comparaison mesure ce que les règles trouvent.
+     Sur {{ evaluation.injectees }} erreurs, {{ evaluation.detectees }} sont détectées ({{ evaluation.taux_detection | pct }}),
+     {{ evaluation.deja_corrigees }} étaient déjà corrigées (par le levé ou par un passage précédent) et {{ evaluation.manquees }} sont manquées.
+     {{ evaluation.anomalies_expliquees }} anomalies sur {{ evaluation.anomalies }} se rattachent à une erreur injectée ({{ evaluation.precision | pct }}).</p>
+  <table>
+    <tr><th>Erreur injectée</th><th>Règles</th><th class="n">Injectées</th><th class="n">Détectées</th><th class="n">Déjà corrigées</th><th>Manquées</th></tr>
+    {% for t in evaluation.par_type %}
+    <tr><td>{{ t.type_erreur }}</td><td class="note">{{ t.regles | join(', ') }}</td><td class="n">{{ t.injectees }}</td><td class="n">{{ t.detectees }}</td>
+        <td class="n">{{ t.deja_corrigees }}</td><td>{{ t.manquees | join(', ') or '-' }}</td></tr>
+    {% endfor %}
+  </table>
+  <h3>Anomalies par origine</h3>
+  <p class="note">Attendue : la règle signale l'objet erroné. Induite : conséquence d'une erreur sur un objet voisin
+     (par exemple un diamètre décroissant en aval d'un diamètre faux). Non expliquée : à examiner.</p>
+  <table>
+    <tr><th>Règle</th><th class="n">Anomalies</th><th class="n">Attendues</th><th class="n">Induites</th><th>Non expliquées</th></tr>
+    {% for r in evaluation.par_regle %}
+    <tr><td><code>{{ r.code_regle }}</code></td><td class="n">{{ r.anomalies }}</td><td class="n">{{ r.attendues }}</td><td class="n">{{ r.induites }}</td>
+        <td>{{ r.non_expliquees | join(', ') or '-' }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section>
+  <h2>Liste des anomalies</h2>
+  <table>
+    <tr><th>Gravité</th><th>Règle</th><th>Objet</th><th>Message</th><th>Statut</th></tr>
+    {% for a in anomalies %}
+    <tr><td class="{{ 'bloquant' if a.gravite == 'BLOQUANTE' else ('alerte' if a.gravite == 'MAJEURE' else '') }}">{{ a.gravite | capitalize }}</td>
+        <td><code>{{ a.code_regle }}</code></td><td>{{ a.code_objet }}</td><td>{{ a.message }}</td>
+        <td class="{{ 'ok' if a.statut == 'CORRIGEE_AUTO' else '' }}">{{ 'Corrigée' if a.statut == 'CORRIGEE_AUTO' else 'À traiter' }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

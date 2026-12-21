@@ -8,7 +8,8 @@ Références consultées pour le projet. Les dates sont celles de la consultatio
   https://cnig.gouv.fr/IMG/pdf/covadis_standard_raepa_v1-1_cle2a51c9.pdf (consulté le 21/12/2026). Une version 1.2 est en préparation à la commission des standards du CNIG (compte rendu du 5 décembre 2024) ; elle n'était pas publiée à la date de consultation.
 - **Arrêté du 15 février 2012** modifié, pris en application du chapitre IV du titre V du livre V du code de l'environnement, article 1er : classes de précision cartographique. Classe A : incertitude maximale de localisation inférieure ou égale à 40 cm pour un ouvrage rigide, 50 cm pour un ouvrage flexible. Classe B : supérieure à la classe A et inférieure ou égale à 1,5 m. Classe C : supérieure à 1,5 m ou absence de données de localisation.
   https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000037714947 (consulté le 21/12/2026).
-- **ISO 19157**, qualité des données géographiques : éléments de qualité utilisés pour classer les contrôles (cohérence logique, exactitude de position, complétude, exactitude thématique).
+- **ISO 19157:2013**, qualité des données géographiques (norme payante, non consultée en texte intégral ; l'AFNOR la signale comme remplacée par une édition plus récente). Les contrôles sont classés selon ses éléments de qualité, avec les noms français du registre du GT CNIG QuaDoGéo : exhaustivité (excédent, omission), cohérence logique (conceptuelle, au domaine de valeurs, topologique), précision de position, précision thématique.
+  Registre français des mesures de qualité, projet du GT CNIG QuaDoGéo : https://cnig.gouv.fr/IMG/pdf/190910_gt_cnig_quadogeo_190918_projet_de_registre_francais_md_qualite_donnees_geographiques_reluml.pdf (consulté le 21/12/2026).
 
 ## Données ouvertes
 

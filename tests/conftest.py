@@ -54,6 +54,7 @@ def parametres_test() -> ParametresBdd:
             admin.execute(f'CREATE DATABASE "{test.base}"')
     with psycopg.connect(test.dsn) as conn:
         conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+        conn.execute("CREATE EXTENSION IF NOT EXISTS postgis_raster")
         initialiser_modele(conn)
     return test
 

@@ -552,6 +552,9 @@ class Generateur:
             coords = [lignes[0].coords[0]]
             for ligne in lignes:
                 coords.extend(ligne.coords[1:])
+            # Les nœuds clés sont placés sur la clé du graphe (arrondie à 10 cm) :
+            # les extrémités de la conduite doivent tomber exactement dessus.
+            coords[0], coords[-1] = chaine[0], chaine[-1]
             polyligne = LineString([(x + dx, y + dy) for x, y in coords])
             importance = min(graphe.edges[a, b]["importance"] for a, b in pairwise(chaine))
             zone = self.zone(polyligne)

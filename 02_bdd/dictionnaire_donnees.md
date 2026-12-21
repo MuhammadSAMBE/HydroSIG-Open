@@ -328,6 +328,8 @@ Point levé sur le terrain (tampon de regard, ouvrage), avant appariement
 | ecart_xy_m | numeric(7,3) |  |  | Écart planimétrique entre la position en base avant intégration et le levé (m) |
 | ecart_z_tn_m | numeric(7,3) |  |  | Cote tampon levée moins cote terrain en base avant intégration (m) |
 | ecart_radier_m | numeric(7,3) |  |  | Cote radier levée moins cote radier en base avant intégration (m) |
+| incertitude_xy_avant_m | numeric(5,2) |  |  | Incertitude XY déclarée en base avant intégration (m) |
+| incertitude_z_avant_m | numeric(5,2) |  |  | Incertitude Z déclarée en base avant intégration (m) |
 | statut | text | oui |  | APPARIE, NON_APPARIE ou REJETE |
 | motif | text |  |  | Motif du rejet ou du non-appariement |
 | geom | geometry(Point,2154) | oui |  | Position levée, Lambert 93 |
@@ -348,6 +350,7 @@ Anomalie détectée, localisée par un point pour la couche QGIS
 | table_objet | text | oui |  | Table de l'objet concerné |
 | id_objet | bigint |  |  | Identifiant technique de l'objet |
 | code_objet | text |  |  | Code métier de l'objet |
+| code_lie | text |  |  | Objet de référence : original d'un doublon, nœud concerné, point levé |
 | message | text | oui |  | Description lisible de l'anomalie |
 | valeur | numeric |  |  | Valeur mesurée (écart, pente, distance) |
 | statut | text | oui | ref.statut_anomalie | Suivi du traitement |
@@ -392,6 +395,29 @@ Catalogue des règles de contrôle (chargé depuis 05_controles/regles.yml)
 | element_iso19157 | text | oui |  | Élément de qualité ISO 19157 mesuré |
 | correction_auto | boolean | oui |  | Vrai si une correction automatique est prévue |
 | description | text |  |  | Description de la règle et de son seuil |
+
+### controle.v_anomalie (vue)
+
+Anomalies avec le libellé, la famille et la gravité de leur règle (couche QGIS)
+
+| Champ | Type | Obl. | Réf. | Description |
+|---|---|---|---|---|
+| id_anomalie | bigint |  |  |  |
+| id_execution | bigint |  |  |  |
+| code_regle | text |  |  |  |
+| famille | text |  |  |  |
+| libelle | text |  |  |  |
+| gravite | text |  |  |  |
+| element_iso19157 | text |  |  |  |
+| table_objet | text |  |  |  |
+| id_objet | bigint |  |  |  |
+| code_objet | text |  |  |  |
+| code_lie | text |  |  |  |
+| message | text |  |  |  |
+| valeur | numeric |  |  |  |
+| statut | text |  |  |  |
+| date_detection | timestamp with time zone |  |  |  |
+| geom | geometry(Point,2154) |  |  |  |
 
 ## Schéma `ref`
 
@@ -476,6 +502,15 @@ Couples matériau et diamètre cohérents, utilisés par le contrôle attributai
 |---|---|---|---|---|
 | materiau | text | oui | ref.materiau |  |
 | diametre_mm | integer | oui | ref.diametre |  |
+
+### ref.mnt (table)
+
+MNT RGE ALTI 1 m du secteur (NGF-IGN69), en dalles de 100 x 100 pixels, pour comparer les cotes terrain
+
+| Champ | Type | Obl. | Réf. | Description |
+|---|---|---|---|---|
+| id_dalle | integer | oui |  | Identifiant de la dalle |
+| rast | raster | oui |  | Dalle raster, Lambert 93 |
 
 ### ref.mode_circulation (table)
 

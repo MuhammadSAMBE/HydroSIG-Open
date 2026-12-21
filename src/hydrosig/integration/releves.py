@@ -239,7 +239,9 @@ def _mettre_a_jour(cur: psycopg.Cursor, lots: list[int]) -> int:
         UPDATE terrain.releve r SET
             ecart_xy_m = ST_Distance(r.geom, n.geom),
             ecart_z_tn_m = r.z - n.z_tn,
-            ecart_radier_m = (r.z - r.profondeur_m) - n.z_radier
+            ecart_radier_m = (r.z - r.profondeur_m) - n.z_radier,
+            incertitude_xy_avant_m = n.incertitude_xy_m,
+            incertitude_z_avant_m = n.incertitude_z_m
         FROM reseau.noeud n
         WHERE n.id_noeud = r.id_noeud AND r.statut = 'APPARIE' AND r.id_lot = ANY(%(lots)s)
         """,

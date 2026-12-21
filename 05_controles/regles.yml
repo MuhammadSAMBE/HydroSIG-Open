@@ -1,0 +1,484 @@
+# Catalogue des règles de contrôle du patrimoine eau et assainissement.
+#
+# Chaque règle est une requête SQL qui renvoie les objets en défaut avec les colonnes
+# id_objet, code_objet, code_lie (objet de référence, peut être NULL), message, valeur
+# et geom (point de localisation). La requête « population » compte les objets contrôlés,
+# pour calculer un taux d'erreur par élément de qualité.
+#
+# Les seuils sont passés aux requêtes sous la forme %(nom)s ; un signe pourcent
+# littéral s'écrit donc %% dans le SQL. Les noms des éléments de
+# qualité suivent le registre français du GT CNIG QuaDoGéo (ISO 19157).
+
+seuils:
+  # Une extrémité à plus de 1 cm de son regard n'est pas accrochée.
+  tolerance_accrochage_m: 0.01
+  # Jusqu'à 10 cm, l'extrémité est recollée sans intervention : au-delà, c'est à voir.
+  correction_accrochage_max_m: 0.10
+  # Deux regards d'un même réseau à moins de 10 cm sont un doublon de saisie.
+  tolerance_doublon_m: 0.10
+  # Écart toléré entre la cote tampon et le RGE ALTI (précision du MNT, voirie).
+  ecart_z_mnt_m: 0.80
+  # Couverture minimale au-dessus du radier.
+  couverture_min_m: 0.80
+  # Un fil d'eau sous le radier de son regard est impossible, aux arrondis près.
+  tolerance_fe_radier_m: 0.10
+  pente_min_pct: {EU: 0.5, UNI: 0.4, EP: 0.4}
+
+# Taux d'erreur maximal admis par élément de qualité pour déclarer le lot conforme.
+conformite:
+  "Cohérence logique : cohérence topologique": 0.01
+  "Cohérence logique : cohérence au domaine de valeurs": 0.01
+  "Cohérence logique : cohérence conceptuelle": 0.01
+  "Exhaustivité : excédent": 0.005
+  "Exhaustivité : omission": 0.02
+  "Précision de position : précision absolue": 0.02
+  "Précision thématique : attributs quantitatifs": 0.01
+
+regles:
+
+  # ------------------------------------------------------------------ topologie
+
+  - code: TOPO_EXTREMITE_LIBRE
+    famille: TOPOLOGIE
+    libelle: Canalisation sans regard amont ou aval
+    gravite: BLOQUANTE
+    element: "Cohérence logique : cohérence topologique"
+    table: canalisation
+    description: Toute canalisation part d'un nœud et aboutit à un nœud du réseau.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, p.code AS code_lie,
+             'Extrémité ' || e.cote || ' sans regard ; regard le plus proche ' || p.code
+               || ' à ' || controle.fr(p.distance::numeric) || ' m' AS message,
+             p.distance AS valeur, e.point AS geom
+      FROM reseau.canalisation c
+      CROSS JOIN LATERAL (
+          SELECT 'amont' AS cote, ST_StartPoint(c.geom) AS point WHERE c.id_noeud_amont IS NULL
+          UNION ALL
+          SELECT 'aval', ST_EndPoint(c.geom) WHERE c.id_noeud_aval IS NULL
+      ) e
+      CROSS JOIN LATERAL (
+          SELECT n.code, ST_Distance(n.geom, e.point) AS distance
+          FROM reseau.noeud n WHERE n.type_reseau = c.type_reseau
+          ORDER BY n.geom <-> e.point LIMIT 1
+      ) p
+
+  - code: TOPO_ACCROCHAGE
+    famille: TOPOLOGIE
+    libelle: Extrémité de canalisation décalée de son regard
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence topologique"
+    table: canalisation
+    correction_auto: true
+    description: >
+      L'extrémité doit coïncider avec son nœud à 1 cm près. Jusqu'à 10 cm, elle est
+      recollée automatiquement sur le nœud.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, e.code_noeud AS code_lie,
+             'Extrémité ' || e.cote || ' à ' || controle.fr((e.distance * 100)::numeric, 0)
+               || ' cm du nœud ' || e.code_noeud AS message,
+             e.distance AS valeur, e.point AS geom
+      FROM reseau.canalisation c
+      CROSS JOIN LATERAL (
+          SELECT 'amont' AS cote, n.code AS code_noeud, ST_StartPoint(c.geom) AS point,
+                 ST_Distance(ST_StartPoint(c.geom), n.geom) AS distance
+          FROM reseau.noeud n WHERE n.id_noeud = c.id_noeud_amont
+          UNION ALL
+          SELECT 'aval', n.code, ST_EndPoint(c.geom), ST_Distance(ST_EndPoint(c.geom), n.geom)
+          FROM reseau.noeud n WHERE n.id_noeud = c.id_noeud_aval
+      ) e
+      WHERE e.distance > %(tolerance_accrochage_m)s
+
+  - code: TOPO_NOEUD_ISOLE
+    famille: TOPOLOGIE
+    libelle: Regard relié à aucune canalisation
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence topologique"
+    table: noeud
+    description: >
+      Un regard sans canalisation est un objet orphelin (saisie en trop ou tronçon manquant).
+      Les doublons de saisie sont traités par TOPO_DOUBLON_NOEUD.
+    population: SELECT count(*) FROM reseau.noeud WHERE nature = 'REGARD'
+    requete: |
+      SELECT n.id_noeud AS id_objet, n.code AS code_objet, p.code AS code_lie,
+             'Regard isolé ; canalisation la plus proche ' || p.code || ' à '
+               || controle.fr(p.distance::numeric, 1) || ' m' AS message,
+             p.distance AS valeur, n.geom
+      FROM reseau.noeud n
+      CROSS JOIN LATERAL (
+          SELECT c.code, ST_Distance(c.geom, n.geom) AS distance
+          FROM reseau.canalisation c WHERE c.type_reseau = n.type_reseau
+          ORDER BY c.geom <-> n.geom LIMIT 1
+      ) p
+      WHERE n.nature = 'REGARD'
+        AND NOT EXISTS (SELECT 1 FROM reseau.canalisation c
+                        WHERE n.id_noeud IN (c.id_noeud_amont, c.id_noeud_aval))
+        AND NOT EXISTS (SELECT 1 FROM reseau.noeud m
+                        WHERE m.id_noeud <> n.id_noeud AND m.type_reseau = n.type_reseau
+                          AND ST_DWithin(m.geom, n.geom, %(tolerance_doublon_m)s))
+
+  - code: TOPO_DOUBLON_NOEUD
+    famille: TOPOLOGIE
+    libelle: Regard saisi deux fois
+    gravite: MAJEURE
+    element: "Exhaustivité : excédent"
+    table: noeud
+    correction_auto: true
+    description: >
+      Deux regards d'un même réseau à moins de 10 cm. Le moins raccordé est désigné comme
+      doublon ; il est supprimé automatiquement s'il ne porte aucune canalisation.
+    population: SELECT count(*) FROM reseau.noeud WHERE nature = 'REGARD'
+    requete: |
+      WITH liens AS (
+          SELECT n.id_noeud, count(c.id_canalisation) AS nb
+          FROM reseau.noeud n
+          LEFT JOIN reseau.canalisation c ON n.id_noeud IN (c.id_noeud_amont, c.id_noeud_aval)
+          WHERE n.nature = 'REGARD'
+          GROUP BY n.id_noeud
+      )
+      SELECT DISTINCT ON (n.id_noeud) n.id_noeud AS id_objet, n.code AS code_objet,
+             m.code AS code_lie,
+             'Doublon probable du regard ' || m.code || ' (à '
+               || controle.fr((ST_Distance(n.geom, m.geom) * 100)::numeric, 0) || ' cm)' AS message,
+             ST_Distance(n.geom, m.geom) AS valeur, n.geom
+      FROM reseau.noeud n JOIN liens ln ON ln.id_noeud = n.id_noeud
+      JOIN reseau.noeud m ON m.id_noeud <> n.id_noeud AND m.type_reseau = n.type_reseau
+           AND ST_DWithin(m.geom, n.geom, %(tolerance_doublon_m)s)
+      JOIN liens lm ON lm.id_noeud = m.id_noeud
+      WHERE lm.nb > ln.nb OR (lm.nb = ln.nb AND m.id_noeud < n.id_noeud)
+      ORDER BY n.id_noeud, ST_Distance(n.geom, m.geom)
+
+  - code: TOPO_DOUBLON_CANALISATION
+    famille: TOPOLOGIE
+    libelle: Canalisation saisie deux fois
+    gravite: MAJEURE
+    element: "Exhaustivité : excédent"
+    table: canalisation
+    correction_auto: true
+    description: >
+      Deux canalisations d'un même réseau de même tracé (écart de Hausdorff inférieur à 10 cm).
+      Le doublon est supprimé ; ses branchements et interventions passent sur l'original.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT DISTINCT ON (b.id_canalisation) b.id_canalisation AS id_objet, b.code AS code_objet,
+             a.code AS code_lie, 'Doublon de la canalisation ' || a.code AS message,
+             ST_HausdorffDistance(a.geom, b.geom) AS valeur,
+             ST_LineInterpolatePoint(b.geom, 0.5) AS geom
+      FROM reseau.canalisation a
+      JOIN reseau.canalisation b ON b.id_canalisation > a.id_canalisation
+           AND b.type_reseau = a.type_reseau AND ST_DWithin(a.geom, b.geom, 0.01)
+      WHERE ST_HausdorffDistance(a.geom, b.geom) < %(tolerance_doublon_m)s
+      ORDER BY b.id_canalisation, a.id_canalisation
+
+  - code: TOPO_AUTO_INTERSECTION
+    famille: TOPOLOGIE
+    libelle: Tracé de canalisation qui se recoupe
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence topologique"
+    table: canalisation
+    description: Une canalisation ne se recoupe pas elle-même (boucle de saisie).
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      WITH segments AS (
+          SELECT c.id_canalisation, c.code, i,
+                 ST_MakeLine(ST_PointN(c.geom, i), ST_PointN(c.geom, i + 1)) AS segment
+          FROM reseau.canalisation c
+          CROSS JOIN LATERAL generate_series(1, ST_NPoints(c.geom) - 1) AS i
+          WHERE NOT ST_IsSimple(c.geom)
+      )
+      SELECT DISTINCT ON (a.id_canalisation) a.id_canalisation AS id_objet, a.code AS code_objet,
+             NULL::text AS code_lie, 'Le tracé se recoupe entre les sommets ' || a.i || ' et '
+               || (b.i + 1) AS message,
+             NULL::numeric AS valeur, ST_PointOnSurface(ST_Intersection(a.segment, b.segment)) AS geom
+      FROM segments a
+      JOIN segments b ON b.id_canalisation = a.id_canalisation AND b.i > a.i + 1
+      WHERE ST_Intersects(a.segment, b.segment)
+      ORDER BY a.id_canalisation, a.i, b.i
+
+  # ------------------------------------------------------------------ attributs
+
+  - code: ATT_MATERIAU_INCONNU
+    famille: ATTRIBUT
+    libelle: Matériau non renseigné
+    gravite: MAJEURE
+    element: "Exhaustivité : omission"
+    table: canalisation
+    description: Le matériau est nécessaire à l'export RAEPA et à l'analyse patrimoniale.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT id_canalisation AS id_objet, code AS code_objet, NULL::text AS code_lie,
+             'Matériau inconnu (INC)' AS message, NULL::numeric AS valeur,
+             ST_LineInterpolatePoint(geom, 0.5) AS geom
+      FROM reseau.canalisation WHERE materiau = 'INC'
+
+  - code: ATT_DIAMETRE_ABSENT
+    famille: ATTRIBUT
+    libelle: Diamètre non renseigné
+    gravite: MAJEURE
+    element: "Exhaustivité : omission"
+    table: canalisation
+    description: Le diamètre nominal est obligatoire.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT id_canalisation AS id_objet, code AS code_objet, NULL::text AS code_lie,
+             'Diamètre nominal absent' AS message, NULL::numeric AS valeur,
+             ST_LineInterpolatePoint(geom, 0.5) AS geom
+      FROM reseau.canalisation WHERE diametre_mm IS NULL
+
+  - code: ATT_ANNEE_ABSENTE
+    famille: ATTRIBUT
+    libelle: Année de pose non renseignée
+    gravite: MINEURE
+    element: "Exhaustivité : omission"
+    table: canalisation
+    description: L'année de pose sert au plan de renouvellement.
+    population: SELECT count(*) FROM reseau.canalisation
+    requete: |
+      SELECT id_canalisation AS id_objet, code AS code_objet, NULL::text AS code_lie,
+             'Année de pose absente' AS message, NULL::numeric AS valeur,
+             ST_LineInterpolatePoint(geom, 0.5) AS geom
+      FROM reseau.canalisation WHERE annee_pose IS NULL
+
+  - code: ATT_RADIER_ABSENT
+    famille: ATTRIBUT
+    libelle: Cote radier de regard non renseignée
+    gravite: MAJEURE
+    element: "Exhaustivité : omission"
+    table: noeud
+    description: Sans cote radier, les pentes et les profils en long sont impossibles.
+    population: >
+      SELECT count(*) FROM reseau.noeud WHERE nature = 'REGARD'
+      AND type_reseau IN ('EU', 'UNI', 'EP')
+    requete: |
+      SELECT id_noeud AS id_objet, code AS code_objet, NULL::text AS code_lie,
+             'Cote radier absente' AS message, NULL::numeric AS valeur, geom
+      FROM reseau.noeud
+      WHERE nature = 'REGARD' AND type_reseau IN ('EU', 'UNI', 'EP') AND z_radier IS NULL
+
+  - code: ATT_COUPLE_MATERIAU_DN
+    famille: ATTRIBUT
+    libelle: Diamètre hors catalogue du matériau
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence au domaine de valeurs"
+    table: canalisation
+    description: Le couple matériau et diamètre doit exister dans ref.materiau_diametre.
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE materiau <> 'INC' AND diametre_mm IS NOT NULL
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, NULL::text AS code_lie,
+             c.materiau || ' en DN ' || c.diametre_mm || ' : couple absent du catalogue' AS message,
+             c.diametre_mm::numeric AS valeur, ST_LineInterpolatePoint(c.geom, 0.5) AS geom
+      FROM reseau.canalisation c
+      WHERE c.materiau <> 'INC' AND c.diametre_mm IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM ref.materiau_diametre md
+                        WHERE md.materiau = c.materiau AND md.diametre_mm = c.diametre_mm)
+
+  # ---------------------------------------------------------------- topographie
+
+  - code: TOPO_ECART_LEVE_XY
+    famille: TOPOGRAPHIE
+    libelle: Position en base hors de sa classe de précision
+    gravite: MAJEURE
+    element: "Précision de position : précision absolue"
+    table: noeud
+    description: >
+      Le levé GNSS du regard est plus loin de la position en base que l'incertitude déclarée :
+      la classe affichée n'était pas respectée. La position est déjà corrigée par le levé ;
+      les objets numérisés depuis le même plan sont à vérifier.
+    population: SELECT count(*) FROM terrain.releve WHERE statut = 'APPARIE'
+    requete: |
+      SELECT n.id_noeud AS id_objet, n.code AS code_objet, r.matricule AS code_lie,
+             'Levé à ' || controle.fr(r.ecart_xy_m) || ' m de la position en base, incertitude '
+               || 'déclarée ' || controle.fr(r.incertitude_xy_avant_m) || ' m' AS message,
+             r.ecart_xy_m AS valeur, r.geom
+      FROM terrain.releve r JOIN reseau.noeud n USING (id_noeud)
+      WHERE r.statut = 'APPARIE' AND r.ecart_xy_m > r.incertitude_xy_avant_m
+
+  - code: TOPO_ECART_LEVE_Z
+    famille: TOPOGRAPHIE
+    libelle: Cote tampon en base hors de sa précision
+    gravite: MAJEURE
+    element: "Précision de position : précision absolue"
+    table: noeud
+    description: >
+      La cote tampon levée diffère de la cote en base de plus que l'incertitude Z déclarée.
+    population: SELECT count(*) FROM terrain.releve WHERE statut = 'APPARIE'
+    requete: |
+      SELECT n.id_noeud AS id_objet, n.code AS code_objet, r.matricule AS code_lie,
+             'Cote tampon levée ' || controle.fr(r.z, 2) || ' m, écart de '
+               || controle.fr(r.ecart_z_tn_m) || ' m avec la base (incertitude '
+               || controle.fr(r.incertitude_z_avant_m) || ' m)' AS message,
+             r.ecart_z_tn_m AS valeur, r.geom
+      FROM terrain.releve r JOIN reseau.noeud n USING (id_noeud)
+      WHERE r.statut = 'APPARIE' AND abs(r.ecart_z_tn_m) > r.incertitude_z_avant_m
+
+  - code: TOPO_Z_MNT
+    famille: TOPOGRAPHIE
+    libelle: Cote tampon incohérente avec le MNT
+    gravite: MAJEURE
+    element: "Précision de position : précision absolue"
+    table: noeud
+    description: >
+      La cote tampon s'écarte de plus de 0,80 m du RGE ALTI 1 m interpolé au droit du regard.
+    population: SELECT count(*) FROM reseau.noeud WHERE nature = 'REGARD' AND z_tn IS NOT NULL
+    requete: |
+      SELECT n.id_noeud AS id_objet, n.code AS code_objet, NULL::text AS code_lie,
+             'Cote tampon ' || controle.fr(n.z_tn) || ' m, MNT ' || controle.fr(m.z::numeric)
+               || ' m (écart ' || controle.fr((n.z_tn - m.z)::numeric) || ' m)' AS message,
+             (n.z_tn - m.z)::numeric AS valeur, n.geom
+      FROM reseau.noeud n
+      CROSS JOIN LATERAL (SELECT ref.altitude_mnt(n.geom) AS z) m
+      WHERE n.nature = 'REGARD' AND n.z_tn IS NOT NULL AND m.z IS NOT NULL
+        AND abs(n.z_tn - m.z) > %(ecart_z_mnt_m)s
+
+  - code: TOPO_COUVERTURE
+    famille: TOPOGRAPHIE
+    libelle: Regard trop peu profond
+    gravite: MINEURE
+    element: "Précision thématique : attributs quantitatifs"
+    table: noeud
+    description: "Moins de 0,80 m entre tampon et radier : cote ou profondeur douteuse."
+    population: >
+      SELECT count(*) FROM reseau.noeud WHERE nature = 'REGARD'
+      AND z_tn IS NOT NULL AND z_radier IS NOT NULL
+    requete: |
+      SELECT id_noeud AS id_objet, code AS code_objet, NULL::text AS code_lie,
+             'Profondeur de ' || controle.fr(profondeur) || ' m' AS message,
+             profondeur AS valeur, geom
+      FROM reseau.noeud
+      WHERE nature = 'REGARD' AND profondeur < %(couverture_min_m)s
+
+  # ---------------------------------------------------------------- hydraulique
+
+  - code: HYD_SENS_INVERSE
+    famille: HYDRAULIQUE
+    libelle: Canalisation saisie à contre-sens de l'écoulement
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence conceptuelle"
+    table: canalisation
+    description: >
+      Pente négative, nœud amont qui a déjà une autre sortie et nœud aval sans aucune sortie :
+      le tronçon a été numérisé de l'aval vers l'amont.
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE mode_circulation = 'GRAVITAIRE' AND type_reseau IN ('EU', 'UNI', 'EP')
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, NULL::text AS code_lie,
+             'Pente de ' || controle.fr(c.pente_pct) || ' %% et nœud aval sans sortie : '
+               || 'tronçon à retourner' AS message,
+             c.pente_pct AS valeur, ST_LineInterpolatePoint(c.geom, 0.5) AS geom
+      FROM reseau.canalisation c
+      WHERE c.mode_circulation = 'GRAVITAIRE' AND c.type_reseau IN ('EU', 'UNI', 'EP')
+        AND c.pente_pct < 0
+        -- Toutes les sorties comptent : un poste a déjà sa conduite de refoulement.
+        AND (SELECT count(*) FROM reseau.canalisation s
+             WHERE s.id_noeud_amont = c.id_noeud_amont) >= 2
+        AND NOT EXISTS (SELECT 1 FROM reseau.canalisation s WHERE s.id_noeud_amont = c.id_noeud_aval)
+
+  - code: HYD_CONTRE_PENTE
+    famille: HYDRAULIQUE
+    libelle: Contre-pente
+    gravite: MAJEURE
+    element: "Précision thématique : attributs quantitatifs"
+    table: canalisation
+    description: Fil d'eau aval plus haut que le fil d'eau amont sur un tronçon gravitaire.
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE mode_circulation = 'GRAVITAIRE' AND type_reseau IN ('EU', 'UNI', 'EP')
+        AND pente_pct IS NOT NULL
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, NULL::text AS code_lie,
+             'Contre-pente de ' || controle.fr(c.pente_pct) || ' %% (fil d''eau amont '
+               || controle.fr(c.fe_amont) || ' m, aval ' || controle.fr(c.fe_aval) || ' m)' AS message,
+             c.pente_pct AS valeur, ST_LineInterpolatePoint(c.geom, 0.5) AS geom
+      FROM reseau.canalisation c
+      WHERE c.mode_circulation = 'GRAVITAIRE' AND c.type_reseau IN ('EU', 'UNI', 'EP')
+        AND c.pente_pct < 0
+        -- Les tronçons saisis à l'envers relèvent de HYD_SENS_INVERSE.
+        AND NOT ((SELECT count(*) FROM reseau.canalisation s
+                  WHERE s.id_noeud_amont = c.id_noeud_amont) >= 2
+                 AND NOT EXISTS (SELECT 1 FROM reseau.canalisation s
+                                 WHERE s.id_noeud_amont = c.id_noeud_aval))
+
+  - code: HYD_PENTE_FAIBLE
+    famille: HYDRAULIQUE
+    libelle: Pente inférieure au minimum
+    gravite: MINEURE
+    element: "Précision thématique : attributs quantitatifs"
+    table: canalisation
+    description: Pente positive mais sous le minimum du réseau (0,5 % en EU, 0,4 % en EP et unitaire).
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE mode_circulation = 'GRAVITAIRE' AND type_reseau IN ('EU', 'UNI', 'EP')
+        AND pente_pct IS NOT NULL
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, NULL::text AS code_lie,
+             'Pente de ' || controle.fr(c.pente_pct, 3) || ' %% pour un minimum de '
+               || controle.fr((%(pente_min_pct)s::jsonb ->> c.type_reseau)::numeric, 1) || ' %%' AS message,
+             c.pente_pct AS valeur, ST_LineInterpolatePoint(c.geom, 0.5) AS geom
+      FROM reseau.canalisation c
+      WHERE c.mode_circulation = 'GRAVITAIRE' AND c.type_reseau IN ('EU', 'UNI', 'EP')
+        AND c.pente_pct >= 0
+        -- Pente calculée à 1/1000 près : marge pour les arrondis des fils d'eau.
+        AND c.pente_pct < (%(pente_min_pct)s::jsonb ->> c.type_reseau)::numeric - 0.005
+
+  - code: HYD_FE_SOUS_RADIER
+    famille: HYDRAULIQUE
+    libelle: Fil d'eau sous le radier du regard
+    gravite: MAJEURE
+    element: "Précision thématique : attributs quantitatifs"
+    table: canalisation
+    description: Une canalisation ne peut pas entrer ou sortir sous le fond de son regard.
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE mode_circulation = 'GRAVITAIRE' AND type_reseau IN ('EU', 'UNI', 'EP')
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, e.code_noeud AS code_lie,
+             'Fil d''eau ' || e.cote || ' ' || controle.fr(e.fe) || ' m sous le radier du regard '
+               || e.code_noeud || ' (' || controle.fr(e.radier) || ' m)' AS message,
+             e.radier - e.fe AS valeur, e.point AS geom
+      FROM reseau.canalisation c
+      CROSS JOIN LATERAL (
+          SELECT 'amont' AS cote, n.code AS code_noeud, c.fe_amont AS fe, n.z_radier AS radier,
+                 ST_StartPoint(c.geom) AS point
+          FROM reseau.noeud n WHERE n.id_noeud = c.id_noeud_amont AND n.nature = 'REGARD'
+          UNION ALL
+          SELECT 'aval', n.code, c.fe_aval, n.z_radier, ST_EndPoint(c.geom)
+          FROM reseau.noeud n WHERE n.id_noeud = c.id_noeud_aval AND n.nature = 'REGARD'
+      ) e
+      WHERE c.mode_circulation = 'GRAVITAIRE' AND c.type_reseau IN ('EU', 'UNI', 'EP')
+        AND e.fe < e.radier - %(tolerance_fe_radier_m)s
+
+  - code: HYD_DN_DECROISSANT
+    famille: HYDRAULIQUE
+    libelle: Diamètre plus petit qu'à l'amont
+    gravite: MAJEURE
+    element: "Cohérence logique : cohérence conceptuelle"
+    table: canalisation
+    description: >
+      En gravitaire, le diamètre ne diminue pas vers l'aval. Les sorties de déversoir d'orage
+      et de poste de refoulement ne sont pas contrôlées.
+    population: >
+      SELECT count(*) FROM reseau.canalisation
+      WHERE mode_circulation = 'GRAVITAIRE' AND type_reseau IN ('EU', 'UNI', 'EP')
+        AND diametre_mm IS NOT NULL
+    requete: |
+      SELECT c.id_canalisation AS id_objet, c.code AS code_objet, a.code AS code_lie,
+             'DN ' || c.diametre_mm || ' en aval d''un DN ' || a.diametre_mm || ' ('
+               || a.code || ')' AS message,
+             (a.diametre_mm - c.diametre_mm)::numeric AS valeur,
+             ST_LineInterpolatePoint(c.geom, 0.5) AS geom
+      FROM reseau.canalisation c
+      JOIN reseau.noeud n ON n.id_noeud = c.id_noeud_amont
+      CROSS JOIN LATERAL (
+          SELECT e.code, e.diametre_mm FROM reseau.canalisation e
+          WHERE e.id_noeud_aval = c.id_noeud_amont AND e.type_reseau = c.type_reseau
+            AND e.mode_circulation = 'GRAVITAIRE' AND e.diametre_mm IS NOT NULL
+          ORDER BY e.diametre_mm DESC LIMIT 1
+      ) a
+      LEFT JOIN reseau.ouvrage o ON o.id_noeud = n.id_noeud
+      WHERE c.mode_circulation = 'GRAVITAIRE' AND c.type_reseau IN ('EU', 'UNI', 'EP')
+        AND c.diametre_mm < a.diametre_mm
+        AND coalesce(o.type_ouvrage, '') NOT IN ('DEVERSOIR_ORAGE', 'POSTE_REFOULEMENT')
