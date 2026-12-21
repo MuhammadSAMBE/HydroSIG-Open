@@ -1,0 +1,58 @@
+# Paramètres des données ouvertes et du générateur de réseau fictif.
+# Coordonnées en Lambert 93 (EPSG:2154), altitudes NGF-IGN69.
+
+commune:
+  nom: Saint-Grégoire
+  code_insee: "35278"
+  departement: "35"
+
+# Secteur d'étude : centre-bourg et zone d'activités au nord-ouest (environ 1,3 km²).
+# Emprise choisie après examen du bâti BD TOPO (usages résidentiel, industriel, commercial).
+secteur:
+  emprise: [351250, 6793700, 352300, 6794950]
+  # Zone d'activités : réseaux récents, posés et récolés en classe A.
+  # Le reste du secteur est le centre-bourg, aux réseaux plus anciens.
+  zone_activites: [351250, 6794450, 351800, 6794950]
+  # Cœur ancien desservi en unitaire : cercle centré sur l'église.
+  unitaire:
+    centre: [352058, 6793986]
+    rayon_m: 180
+
+sources:
+  wfs:
+    url: https://data.geopf.fr/wfs/ows
+    couches:
+      voirie: BDTOPO_V3:troncon_de_route
+      bati: BDTOPO_V3:batiment
+      hydrographie: BDTOPO_V3:troncon_hydrographique
+      commune: BDTOPO_V3:commune
+    licence: Licence Ouverte Etalab 2.0
+  mnt:
+    url: https://data.geopf.fr/wms-r/wms
+    couche: ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES
+    couche_repli: ELEVATION.ELEVATIONGRIDCOVERAGE
+    resolution_m: 1
+    resolution_repli_m: 5
+    taille_dalle_m: 1000
+    licence: Licence Ouverte Etalab 2.0
+  cadastre:
+    url: https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/cadastre-35278-parcelles.json.gz
+    licence: Licence Ouverte Etalab 2.0
+  osm:
+    url: https://overpass-api.de/api/interpreter
+    licence: ODbL
+
+generateur:
+  graine: 35278
+  # Hypothèses de conception du projet (valeurs courantes, pas une norme).
+  espacement_regards_m: [30, 80]
+  angle_regard_deg: 20
+  pente_min_pct: {EU: 0.5, UNI: 0.4, EP: 0.4}
+  profondeur_min_m: 1.30
+  profondeur_max_m: 4.50
+  hauteur_chute_m: 0.50
+  # Décalage constant des réseaux par rapport à l'axe de la voie (m),
+  # pour que EU, EP et AEP ne se superposent pas sur les plans.
+  decalage_m: {EU: [0.0, 0.0], UNI: [0.0, 0.0], EP: [1.5, 1.5], AEP: [-2.0, -1.0]}
+  espacement_poteaux_incendie_m: 200
+  part_parcelles_ep: 0.5

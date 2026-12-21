@@ -14,5 +14,7 @@ Références consultées pour le projet. Les dates sont celles de la consultatio
 
 - **BD TOPO** (IGN), service WFS de la Géoplateforme : `https://data.geopf.fr/wfs/ows`, couches `BDTOPO_V3:commune`, `BDTOPO_V3:troncon_de_route`, `BDTOPO_V3:batiment`, `BDTOPO_V3:troncon_hydrographique`. Licence Ouverte Etalab 2.0.
 - **RGE ALTI 1 m** (IGN), service WMS raster de la Géoplateforme : `https://data.geopf.fr/wms-r/wms`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32`. Altitudes NGF-IGN69. Licence Ouverte Etalab 2.0.
-- **Cadastre Etalab** (DGFiP, Etalab) : `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/`. Licence Ouverte Etalab 2.0.
-- **OpenStreetMap** (repli pour la voirie et le bâti) : API Overpass. Licence ODbL.
+- **Cadastre Etalab** (DGFiP, Etalab) : `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/`, millésime du 1er septembre 2026 (téléchargé le 21/12/2026). Licence Ouverte Etalab 2.0.
+- **OpenStreetMap** (repli pour la voirie et le bâti) : API Overpass. Licence ODbL. Non utilisé lors du téléchargement du 21/12/2026.
+
+Les données BD TOPO et RGE ALTI de l'extrait figé ont été téléchargées le 21/12/2026. Les empreintes SHA-256 sont dans `03_donnees/extrait_fige/manifeste.json`.

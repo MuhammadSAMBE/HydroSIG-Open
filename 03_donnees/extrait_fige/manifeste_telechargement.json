@@ -1,0 +1,72 @@
+[
+  {
+    "fichier": "secteur.gpkg:voirie",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 870,
+    "remarque": ""
+  },
+  {
+    "fichier": "secteur.gpkg:bati",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 1661,
+    "remarque": ""
+  },
+  {
+    "fichier": "secteur.gpkg:hydrographie",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 23,
+    "remarque": ""
+  },
+  {
+    "fichier": "secteur.gpkg:commune",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 1,
+    "remarque": ""
+  },
+  {
+    "fichier": "secteur.gpkg:parcelles",
+    "source": "Cadastre Etalab",
+    "url": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/cadastre-35278-parcelles.json.gz",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 1646,
+    "remarque": ""
+  },
+  {
+    "fichier": "secteur.gpkg:emprise",
+    "source": "Configuration",
+    "url": "03_donnees/config/donnees.yml",
+    "licence": "MIT",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "b64a468f59493df40aca817eae84f8e993476400817741ea9a81a00c6b30ac0d",
+    "nb_objets": 1,
+    "remarque": ""
+  },
+  {
+    "fichier": "mnt.tif",
+    "source": "IGN RGE ALTI 1 m",
+    "url": "https://data.geopf.fr/wms-r/wms",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:23Z",
+    "sha256": "db40e266aabfb58f9428a3eae4eb4e298c6c3e734d5914b6f7306787c2e6f44c",
+    "nb_objets": 1812500,
+    "remarque": ""
+  }
+]

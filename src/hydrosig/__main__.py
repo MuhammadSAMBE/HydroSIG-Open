@@ -50,11 +50,65 @@ def _export_raepa(_: argparse.Namespace) -> None:
     journal.info("Export RAEPA conforme : %d objets", sum(comptages.values()))
 
 
-COMMANDES: dict[str, tuple[str, Callable[[argparse.Namespace], None]]] = {
-    "verifier-bdd": ("vérifie la connexion à PostGIS", _verifier_bdd),
-    "bdd-init": ("recrée les schémas et le modèle de données", _bdd_init),
-    "dictionnaire": ("régénère le dictionnaire de données", _dictionnaire),
-    "export-raepa": ("exporte le patrimoine au format RAEPA v1.1", _export_raepa),
+def _telecharger(args: argparse.Namespace) -> None:
+    from hydrosig.donnees.configuration import charger_configuration
+    from hydrosig.donnees.telechargement import SourceIndisponible, telecharger_tout
+
+    try:
+        manifeste = telecharger_tout(charger_configuration())
+    except (SourceIndisponible, OSError) as erreur:
+        if not args.tolerant:
+            raise
+        # La chaîne reste reproductible : elle s'appuie sur l'extrait figé versionné.
+        journal.warning("Téléchargement impossible (%s) : l'extrait figé sera utilisé", erreur)
+        return
+    journal.info("Téléchargement terminé : %d entrées au manifeste", len(manifeste))
+
+
+def _figer_extrait(_: argparse.Namespace) -> None:
+    from hydrosig.donnees.configuration import charger_configuration
+    from hydrosig.donnees.sources import figer_extrait
+
+    figer_extrait(charger_configuration())
+
+
+def _generer(args: argparse.Namespace) -> None:
+    from hydrosig.donnees.chaine import generer
+    from hydrosig.donnees.configuration import charger_configuration
+
+    bilan = generer(charger_configuration(), origine=args.source, charger=not args.sans_bdd)
+    journal.info("Génération terminée : %s", bilan)
+
+
+Commande = tuple[str, Callable[[argparse.Namespace], None], list[tuple[str, dict]]]
+
+COMMANDES: dict[str, Commande] = {
+    "verifier-bdd": ("vérifie la connexion à PostGIS", _verifier_bdd, []),
+    "bdd-init": ("recrée les schémas et le modèle de données", _bdd_init, []),
+    "dictionnaire": ("régénère le dictionnaire de données", _dictionnaire, []),
+    "export-raepa": ("exporte le patrimoine au format RAEPA v1.1", _export_raepa, []),
+    "telecharger": (
+        "télécharge les données ouvertes du secteur dans 03_donnees/brut",
+        _telecharger,
+        [
+            (
+                "--tolerant",
+                {"action": "store_true", "help": "ne pas échouer si une source est injoignable"},
+            )
+        ],
+    ),
+    "figer-extrait": ("copie le dernier téléchargement dans l'extrait figé", _figer_extrait, []),
+    "generer": (
+        "génère le réseau fictif, les livrables terrain et charge la base existante",
+        _generer,
+        [
+            (
+                "--source",
+                {"choices": ["fige", "brut"], "default": "fige", "help": "données de référence"},
+            ),
+            ("--sans-bdd", {"action": "store_true", "help": "ne pas charger la base"}),
+        ],
+    ),
 }
 
 
@@ -65,8 +119,11 @@ def construire_analyseur() -> argparse.ArgumentParser:
     )
     analyseur.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sous_commandes = analyseur.add_subparsers(dest="commande", required=True)
-    for nom, (aide, fonction) in COMMANDES.items():
-        sous_commandes.add_parser(nom, help=aide).set_defaults(fonction=fonction)
+    for nom, (aide, fonction, options) in COMMANDES.items():
+        sous_commande = sous_commandes.add_parser(nom, help=aide)
+        for drapeau, parametres in options:
+            sous_commande.add_argument(drapeau, **parametres)
+        sous_commande.set_defaults(fonction=fonction)
     return analyseur
 
 

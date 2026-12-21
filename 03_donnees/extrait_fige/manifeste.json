@@ -1,0 +1,72 @@
+[
+  {
+    "fichier": "secteur.gpkg:voirie",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 870,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "secteur.gpkg:bati",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 1661,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "secteur.gpkg:hydrographie",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:19Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 23,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "secteur.gpkg:commune",
+    "source": "IGN BD TOPO",
+    "url": "https://data.geopf.fr/wfs/ows",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 1,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "secteur.gpkg:parcelles",
+    "source": "Cadastre Etalab",
+    "url": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/cadastre-35278-parcelles.json.gz",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 1646,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "secteur.gpkg:emprise",
+    "source": "Configuration",
+    "url": "03_donnees/config/donnees.yml",
+    "licence": "MIT",
+    "date": "2026-12-21T19:25:20Z",
+    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "nb_objets": 1,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  },
+  {
+    "fichier": "mnt.tif",
+    "source": "IGN RGE ALTI 1 m",
+    "url": "https://data.geopf.fr/wms-r/wms",
+    "licence": "Licence Ouverte Etalab 2.0",
+    "date": "2026-12-21T19:25:23Z",
+    "sha256": "6f48ecfe06a24417423d02851f29af7d24609c649d742d217cdc72a37060232b",
+    "nb_objets": 1812500,
+    "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
+  }
+]

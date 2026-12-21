@@ -33,6 +33,6 @@ def configurer_journal(nom_traitement: str, dossier: Path | None = None) -> Path
         gestionnaire.setFormatter(formateur)
         racine.addHandler(gestionnaire)
     # Les bibliothèques tierces restent au niveau WARNING pour ne pas noyer le journal.
-    for bavard in ("fiona", "pyogrio", "rasterio", "matplotlib", "PIL", "urllib3"):
+    for bavard in ("fiona", "pyogrio", "rasterio", "matplotlib", "PIL", "urllib3", "ezdxf"):
         logging.getLogger(bavard).setLevel(logging.WARNING)
     return fichier
