@@ -10,6 +10,7 @@ import pytest
 import shapely
 
 from hydrosig.config import SRID_LAMBERT93
+from hydrosig.controles.chaine import reporter_acceptations
 from hydrosig.controles.regles import (
     charger_catalogue,
     enregistrer_regles,
@@ -163,6 +164,29 @@ def test_retour_terrain(base_controlee, tmp_path):
     assert sum("déjà traitée" in r for r in bilan["verifications"]["rejets"]) == 1
 
 
+@pytest.mark.bdd
+def test_acceptation_reprise_au_controle_suivant(base_controlee, tmp_path):
+    """Une anomalie infirmée sur le terrain ne revient pas au passage de contrôle suivant."""
+    conn, patrimoine = base_controlee
+    fichier = tmp_path / "saisies.gpkg"
+    verifications = _saisies_terrain(patrimoine, fichier)
+    importer_saisies(conn, fichier)
+    acceptee = verifications.loc[0]
+    catalogue = charger_catalogue()
+    with conn.cursor() as cur:
+        execution = ouvrir_execution(cur, catalogue)
+        for regle in catalogue.regles:
+            executer_regle(cur, regle, catalogue.parametres_sql, execution)
+        reprises = reporter_acceptations(cur, execution)
+        cur.execute(
+            "SELECT statut, commentaire_terrain FROM controle.anomalie "
+            "WHERE id_execution = %s AND code_regle = %s AND code_objet = %s",
+            (execution, acceptee.code_regle, acceptee.code_objet),
+        )
+        assert cur.fetchall() == [("ACCEPTEE", "Regard conforme")]
+    assert reprises == {acceptee.code_regle: 1}
+
+
 def test_fichier_etranger(tmp_path):
     fichier = tmp_path / "autre.gpkg"
     gpd.GeoDataFrame({"a": [1]}, geometry=[shapely.Point(0, 0)], crs=SRID_LAMBERT93).to_file(
@@ -202,4 +226,10 @@ def test_projet_qfield(base_controlee, donnees):
     assert bilan["widgets"]["ValueRelation"] == 1
     assert bilan["widgets"]["ValueMap"] >= 6
     assert bilan["champs_contraints"] >= 10
+    # Onglets réels (type Tab), pas de simples cadres.
+    assert bilan["onglets"] == {
+        "Anomalies à vérifier": 2,
+        "Objets non répertoriés": 2,
+        "Visites de regards": 3,
+    }
     assert (dossier.with_name("tests_qfield.zip")).exists()

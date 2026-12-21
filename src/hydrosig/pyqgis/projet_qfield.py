@@ -117,6 +117,8 @@ def _formulaire(couche: QgsVectorLayer, onglets: list) -> None:
     racine.clear()
     for titre, champs in onglets:
         onglet = QgsAttributeEditorContainer(titre, racine)
+        # Sans type explicite, QGIS crée un cadre (GroupBox) et non un onglet.
+        onglet.setType(Qgis.AttributeEditorContainerType.Tab)
         for nom in champs:
             onglet.addChildElement(
                 QgsAttributeEditorField(nom, couche.fields().indexOf(nom), onglet)
@@ -352,7 +354,11 @@ def configurer_verifications(couche: QgsVectorLayer, listes: dict) -> None:
             ),
         ],
     )
-    # L'agent qualifie les anomalies existantes : il n'en crée ni n'en déplace.
+    # L'agent qualifie les anomalies existantes : il ne les déplace, ne les crée ni ne les
+    # supprime. Clés de libqfieldsync depuis QFieldSync 4.15, puis la clé unique d'avant.
+    for verrou in ("geometry_editing", "feature_addition", "feature_deletion"):
+        couche.setCustomProperty(f"QFieldSync/is_{verrou}_locked", True)
+        couche.setCustomProperty(f"QFieldSync/{verrou}_locked_expression", "")
     couche.setCustomProperty("QFieldSync/is_geometry_locked", True)
 
 
@@ -516,7 +522,12 @@ def verifier(fichier: Path) -> dict:
         "lecture_seule": len(vecteurs) - len(editables),
         "widgets": dict(sorted(widgets.items())),
         "champs_contraints": contraintes,
-        "onglets": {c.name(): len(c.editFormConfig().tabs()) for c in editables},
+        "onglets": {
+            c.name(): sum(
+                o.type() == Qgis.AttributeEditorContainerType.Tab for o in c.editFormConfig().tabs()
+            )
+            for c in editables
+        },
         "qgis": Qgis.version(),
     }
 

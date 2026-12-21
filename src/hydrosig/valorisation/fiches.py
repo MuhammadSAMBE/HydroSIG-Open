@@ -37,7 +37,7 @@ ENCRE, ENCRE_SECONDAIRE, FILET = "#191919", "#666666", "#c2c2c2"
 def _fr(valeur, decimales: int = 2, unite: str = "") -> str:
     """Valeur à la française ; un tiret signale une donnée absente."""
     if valeur is None or (isinstance(valeur, float) and math.isnan(valeur)) or valeur is pd.NA:
-        return "non renseigné"
+        return "-"
     if isinstance(valeur, int | float):
         texte = f"{valeur:,.{decimales}f}".replace(",", " ").replace(".", ",")
     else:

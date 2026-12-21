@@ -8,6 +8,7 @@
   <div class="chiffres">
     <div class="chiffre"><b>{{ bilan.anomalies }}</b><span>anomalies détectées</span></div>
     <div class="chiffre"><b>{{ bilan.corrigees_auto }}</b><span>corrigées automatiquement</span></div>
+    {% if bilan.acceptees_terrain %}<div class="chiffre"><b>{{ bilan.acceptees_terrain }}</b><span>infirmées sur le terrain</span></div>{% endif %}
     <div class="chiffre"><b>{{ bilan.restantes }}</b><span>restent à traiter</span></div>
     <div class="chiffre"><b class="{{ 'ok' if not non_conformes else 'bloquant' }}">{{ elements | length - non_conformes | length }} / {{ elements | length }}</b><span>éléments de qualité conformes après correction</span></div>
   </div>

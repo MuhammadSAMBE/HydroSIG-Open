@@ -32,11 +32,19 @@ Pour l'emporter, copier `terrain_qfield.zip` sur la tablette, le décompresser, 
 
 ## Formulaires
 
+| | |
+|---|---|
+| ![Carte du projet autour du regard EU-R-0028 : canalisations, regards étiquetés, anomalie à vérifier](../docs/captures/qfield_carte.png) | ![Onglet Constat du formulaire de visite, rempli](../docs/captures/qfield_formulaire_visite.png) |
+| Carte du projet autour d'un regard, avec une anomalie à vérifier | Onglet Constat d'une visite. Les coches signalent les contraintes satisfaites |
+
+Rendus faits par le Python de QGIS 3.42 sur le projet généré.
+
+
 Chaque formulaire est en onglets, la seule présentation que QField affiche en onglets. Les champs obligatoires et les contraintes sont vérifiés par QField avant l'enregistrement.
 
 ### Anomalies à vérifier
 
-Les 122 points sont colorés par gravité. Une anomalie vérifiée passe en gris : l'agent voit ce qui reste à faire. La géométrie est verrouillée (`QFieldSync/is_geometry_locked`) : l'agent qualifie une anomalie, il ne la déplace pas.
+Les 122 points sont colorés par gravité. Une anomalie vérifiée passe en gris : l'agent voit ce qui reste à faire. La couche est verrouillée en déplacement, en ajout et en suppression (`QFieldSync/is_geometry_editing_locked` et suivantes) : l'agent qualifie une anomalie, il ne la déplace pas et n'en crée pas.
 
 | Onglet | Champs |
 |---|---|
@@ -73,7 +81,7 @@ Les photos sont rangées dans `DCIM/` avec un nom horodaté (`QFieldSync/attachm
 | Saisie | Traitement en base |
 |---|---|
 | Visite de regard | Intervention VISITE sur le regard, état du regard mis à jour. Un écart de plus de 10 cm entre la profondeur mesurée et la profondeur en base est signalé |
-| Anomalie infirmée et justifiée | Statut ACCEPTEE, avec la justification et la date dans `controle.anomalie` |
+| Anomalie infirmée et justifiée | Statut ACCEPTEE, avec la justification et la date dans `controle.anomalie`. Les contrôles suivants la reprennent comme acceptée et ne la comptent plus comme non-conformité |
 | Anomalie confirmée ou non vérifiable | Statut inchangé (A_TRAITER), constat de l'agent enregistré |
 | Objet non répertorié | Listé dans le journal, sans entrer en base |
 
@@ -103,13 +111,13 @@ La vue `controle.v_anomalie` expose les trois nouvelles colonnes. Le dictionnair
 
 ## Vérifications
 
-`tests/test_terrain.py` vérifie le schéma de `saisies.gpkg`, puis simule un retour de tablette dans la base de test : visites, vérifications, objet nouveau, rejets, second import du même fichier et copie retouchée. Le dernier test construit le projet avec le Python de QGIS et le relit. Il est ignoré si QGIS n'est pas installé sur le poste, pour ne pas lancer le conteneur QGIS à chaque test.
+`tests/test_terrain.py` vérifie le schéma de `saisies.gpkg`, puis simule un retour de tablette dans la base de test : visites, vérifications, objet nouveau, rejets, second import du même fichier, copie retouchée, puis reprise de l'acceptation au contrôle suivant. Le dernier test construit le projet avec le Python de QGIS et le relit. Il est ignoré si QGIS n'est pas installé sur le poste, pour ne pas lancer le conteneur QGIS à chaque test.
 
 Le projet a été ouvert dans QGIS 3.42 pour contrôler les formulaires. Le regard le plus proche est bien proposé, une profondeur de 20 m est refusée et une anomalie infirmée sans justification ne peut pas être enregistrée.
 
 ## Limites
 
-- Le projet n'a pas été ouvert sur une tablette. Il a été vérifié dans QGIS 3.42, dont QField reprend les formulaires, les contraintes et les valeurs par défaut. Les deux propriétés propres à QField (nommage des photos, verrouillage de la géométrie) sont écrites telles que QFieldSync les écrit, mais leur effet n'a pas été constaté.
+- Le projet n'a pas été ouvert sur une tablette. Il a été vérifié dans QGIS 3.42, dont QField reprend les formulaires, les contraintes et les valeurs par défaut. Les propriétés propres à QField (nommage des photos, verrous) portent les noms et les types du code de libqfieldsync, la bibliothèque de QFieldSync. Leur effet sur tablette n'a pas été constaté. L'ancienne clé `QFieldSync/is_geometry_locked` est aussi écrite, pour les versions antérieures à QFieldSync 4.15.
 - `@position_horizontal_accuracy` n'existe que dans QField, avec un récepteur actif. Dans QGIS la précision reste vide.
 - Le retour se fait par copie du fichier. QFieldCloud, qui synchronise sans câble, n'est pas utilisé : il demande un compte et un serveur.
 - Un seul agent par tournée : deux tablettes partant du même dossier rapportent deux fichiers, intégrés l'un après l'autre. Pour une anomalie qualifiée sur les deux tablettes, une infirmation intégrée en premier fait foi : la seconde réponse est rejetée. Sinon, la dernière réponse intégrée remplace la précédente.

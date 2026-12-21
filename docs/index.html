@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroSIG Open : réseaux d'eau et d'assainissement (réseau fictif)</title>
+<style>
+  :root { color-scheme: light dark;
+    --fond: #ffffff; --carte: #f7f7f7; --encre: #191919; --encre2: #5c5c5c; --filet: #dedede;
+    --lien: #1757ac; --alerte: #7a4419; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #161616; --carte: #222222; --encre: #ececec; --encre2: #a8a8a8; --filet: #3a3a3a;
+      --lien: #8fbef5; --alerte: #e0a46c; } }
+  body { margin: 0; background: var(--fond); color: var(--encre);
+    font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 24px 56px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sous-titre { color: var(--encre2); margin: 0 0 24px; }
+  .avertissement { border-left: 4px solid var(--alerte); padding: 10px 14px; background: var(--carte);
+    margin: 0 0 32px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  a.carte { display: block; padding: 16px 18px; background: var(--carte); border: 1px solid var(--filet);
+    border-radius: 6px; color: var(--encre); text-decoration: none; }
+  a.carte:hover, a.carte:focus-visible { border-color: var(--lien); }
+  a.carte b { display: block; color: var(--lien); margin-bottom: 4px; }
+  a.carte span { color: var(--encre2); font-size: 14px; }
+  img { max-width: 100%; border: 1px solid var(--filet); border-radius: 4px; }
+  ul { padding-left: 20px; }
+  a { color: var(--lien); }
+  footer { color: var(--encre2); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HydroSIG Open</h1>
+  <p class="sous-titre">Chaîne open source de géoréférencement, de contrôle qualité et de valorisation des réseaux d'eau potable et d'assainissement.</p>
+
+  <p class="avertissement">Le territoire est réel : Saint-Grégoire (35), décrit avec les données ouvertes de l'IGN et du cadastre. Le réseau d'eau et d'assainissement est entièrement fictif. Il est généré par le projet et ne représente pas le réseau réel de la commune.</p>
+
+  <h2>Consulter</h2>
+  <div class="grille">
+    <a class="carte" href="carte/"><b>Carte des réseaux</b><span>50,6 km de canalisations, anomalies à traiter, fonds IGN, recherche par code.</span></a>
+    <a class="carte" href="tableau-de-bord/"><b>Tableau de bord qualité</b><span>Précision du géoréférencement, conformité ISO 19157, âge et matériaux.</span></a>
+  </div>
+
+  <h2>Documentation</h2>
+  <div class="grille">
+    <a class="carte" href="installation.html"><b>Installation</b><span>Prérequis, premier lancement, problèmes connus.</span></a>
+    <a class="carte" href="guide_utilisateur.html"><b>Guide utilisateur</b><span>Intégrer une livraison, lire les contrôles, préparer une tournée.</span></a>
+    <a class="carte" href="chaine.html"><b>Schéma de la chaîne</b><span>Étapes, commandes, flux entre la base et les livrables.</span></a>
+    <a class="carte" href="equivalences_fme_python.html"><b>Équivalences FME et Python</b><span>Chaque traitement, son transformateur FME et le code qui le remplace.</span></a>
+  </div>
+
+  <h2>Atlas des réseaux</h2>
+  <p>Planche A3 au 1/1000 produite par PyQGIS, une des 20 de l'atlas.</p>
+  <img src="captures/atlas_planche_08.png" alt="Planche 8 de l'atlas : canalisations d'eau potable en bleu, d'eaux usées en marron, regards, bâti et parcelles, avec tableau d'assemblage et légende" width="993" height="702" loading="lazy">
+
+  <footer>Réseau fictif sur fonds IGN (Licence Ouverte Etalab 2.0). Coordonnées RGF93 Lambert 93, altitudes NGF-IGN69. Code sous licence MIT.</footer>
+</main>
+</body>
+</html>

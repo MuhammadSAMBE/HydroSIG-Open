@@ -52,6 +52,41 @@ def executer_regles(cur: psycopg.Cursor, catalogue: Catalogue, id_execution: int
     return resultats
 
 
+def reporter_acceptations(cur: psycopg.Cursor, id_execution: int) -> dict[str, int]:
+    """Reprend les anomalies infirmées sur le terrain lors des passages précédents.
+
+    Une anomalie justifiée une fois n'a pas à être revérifiée à chaque contrôle : elle est
+    reconnue par sa règle, son objet et l'objet lié, et reprend statut et justification.
+    """
+    cur.execute(
+        """
+        UPDATE controle.anomalie a
+        SET statut = 'ACCEPTEE', verification_terrain = p.verification_terrain,
+            commentaire_terrain = p.commentaire_terrain, date_verification = p.date_verification
+        FROM (
+            SELECT DISTINCT ON (code_regle, code_objet, code_lie)
+                   code_regle, code_objet, code_lie,
+                   verification_terrain, commentaire_terrain, date_verification
+            FROM controle.anomalie
+            WHERE statut = 'ACCEPTEE' AND id_execution < %(execution)s
+            ORDER BY code_regle, code_objet, code_lie, date_verification DESC NULLS LAST
+        ) p
+        WHERE a.id_execution = %(execution)s AND a.statut = 'A_TRAITER'
+          AND a.code_regle = p.code_regle
+          AND a.code_objet IS NOT DISTINCT FROM p.code_objet
+          AND a.code_lie IS NOT DISTINCT FROM p.code_lie
+        RETURNING a.code_regle
+        """,
+        {"execution": id_execution},
+    )
+    acceptees: dict[str, int] = {}
+    for (code,) in cur.fetchall():
+        acceptees[code] = acceptees.get(code, 0) + 1
+    if acceptees:
+        journal.info("Acceptations reprises du terrain : %d", sum(acceptees.values()))
+    return acceptees
+
+
 def qualite_iso(resultats: list[dict], conformite: dict[str, float]) -> list[dict]:
     """Taux d'erreur par élément de qualité, avant et après correction, et verdict."""
     elements = []
@@ -92,11 +127,14 @@ def controler(
             enregistrer_regles(cur, catalogue)
             id_execution = ouvrir_execution(cur, catalogue)
             resultats = executer_regles(cur, catalogue, id_execution)
+            acceptees = reporter_acceptations(cur, id_execution)
             corrections = appliquer(cur, id_execution, catalogue.seuils) if corriger else {}
             # Second passage sans écriture : ce qui reste réellement après correction.
+            # Une anomalie infirmée sur le terrain n'est pas une non-conformité.
             for r, regle in zip(resultats, catalogue.regles, strict=True):
                 r["corrigees"] = corrections.get(r["code"], 0)
-                r["restantes"] = compter(cur, regle, catalogue.parametres_sql)
+                r["acceptees"] = acceptees.get(r["code"], 0)
+                r["restantes"] = compter(cur, regle, catalogue.parametres_sql) - r["acceptees"]
             evaluation = evaluer(cur, id_execution, fichier_erreurs)
             # now() vaut l'heure de début de la transaction : clock_timestamp() donne la fin.
             cur.execute(
@@ -116,6 +154,7 @@ def controler(
         "id_execution": id_execution,
         "anomalies": sum(r["anomalies"] for r in resultats),
         "corrigees_auto": sum(corrections.values()),
+        "acceptees_terrain": sum(acceptees.values()),
         "restantes": sum(r["restantes"] for r in resultats),
         "par_gravite": anomalies["gravite"].value_counts().to_dict(),
         "regles": resultats,
