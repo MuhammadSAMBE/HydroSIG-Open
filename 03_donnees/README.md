@@ -29,25 +29,25 @@ Le cœur ancien, dans un rayon de 180 m autour de l'église, est desservi en uni
 
 | Couche | Source | Objets dans l'extrait |
 |---|---|---|
-| Voirie | BD TOPO, tronçons de route (WFS Géoplateforme) | 870 |
-| Bâti | BD TOPO, bâtiments | 1 661 |
-| Hydrographie | BD TOPO, tronçons hydrographiques | 23 |
-| Parcelles | Cadastre Etalab, millésime du 1er septembre 2026 | 1 646 |
-| Relief | RGE ALTI 1 m (WMS raster Géoplateforme), NGF-IGN69 | grille de 1 150 × 1 350 pixels |
+| Voirie | BD TOPO, tronçons de route (WFS Géoplateforme) | 684 |
+| Bâti | BD TOPO, bâtiments | 1 352 |
+| Hydrographie | BD TOPO, tronçons hydrographiques | 19 |
+| Parcelles | Cadastre Etalab, millésime du 1er septembre 2026 | 1 498 |
+| Relief | RGE ALTI 1 m (WMS raster Géoplateforme, pyramide Lambert 93), NGF-IGN69 | grille de 1 150 × 1 350 pixels |
 
 Le détail des services et des licences est dans [docs/sources.md](../docs/sources.md).
 
 Replis prévus en cas d'indisponibilité :
 
 - BD TOPO voirie et bâti indisponible : OpenStreetMap via l'API Overpass ;
-- RGE ALTI 1 m indisponible : BD ALTI 5 m sur le même service ;
+- pyramide RGE ALTI en Lambert 93 indisponible : couche RGE ALTI `HIGHRES` du même service, stockée en coordonnées géographiques et rééchantillonnée par le serveur (mailles d'environ 3 × 5 m) ;
 - tout service injoignable : l'option `--tolerant` laisse la chaîne continuer sur l'extrait figé.
 
 Le téléchargement du 21/12/2026 n'a eu besoin d'aucun repli.
 
 ### Extrait figé
 
-[extrait_fige/](extrait_fige) contient le secteur recoupé avec une marge de 50 m (2 Mo environ). Il est versionné pour que la génération, les tests et l'intégration continue donnent toujours le même résultat, même sans réseau. `manifeste.json` indique pour chaque couche la source, l'URL, la licence, la date et l'empreinte SHA-256 ; un test vérifie que les fichiers correspondent au manifeste.
+[extrait_fige/](extrait_fige) contient le secteur recoupé avec une marge de 50 m (3,5 Mo environ). Il est versionné pour que la génération, les tests et l'intégration continue donnent toujours le même résultat, même sans réseau. `manifeste.json` indique pour chaque couche la source, l'URL, la licence, la date et l'empreinte SHA-256 ; un test vérifie que les fichiers correspondent au manifeste.
 
 ## Génération du réseau
 
@@ -82,12 +82,12 @@ Résultat :
 
 | Réseau | Canalisations | Linéaire | Branchements |
 |---|---|---|---|
-| Eaux usées (EU) | 366 | 15,2 km | 573 |
+| Eaux usées (EU) | 368 | 15,3 km | 572 |
 | Unitaire | 35 | 1,5 km | 47 |
-| Eaux pluviales (EP) | 350 | 13,1 km | 255 |
+| Eaux pluviales (EP) | 350 | 13,1 km | 278 |
 | Eau potable (AEP) | 327 | 20,5 km | 663 |
 
-On obtient aussi 740 regards, 11 postes de refoulement, 4 déversoirs d'orage, 10 rejets EP, 176 vannes, 59 vidanges, 42 poteaux incendie et 663 compteurs. Les pentes vont de 0,4 % à 17 % (médiane 0,6 %), les profondeurs de regard de 1,30 m à 5,8 m.
+On obtient aussi 743 regards, 10 postes de refoulement, 4 déversoirs d'orage, 10 rejets EP, 176 vannes, 59 vidanges, 42 poteaux incendie et 663 compteurs. Les pentes vont de 0,4 % à 18 % (médiane 0,6 %), les profondeurs de regard de 1,30 m à 6,0 m.
 
 Les matériaux et les années de pose dépendent de la zone : PVC, PP, PEHD, béton armé et fonte ductile posés après 1995 dans la zone d'activités ; grès, amiante-ciment, béton, fonte grise et premiers PVC dans le bourg, maçonnerie pour les plus vieux collecteurs unitaires. Le couple matériau-diamètre respecte le catalogue `ref.materiau_diametre` de la base, et un test vérifie que les deux restent identiques.
 
@@ -124,7 +124,7 @@ Les positions sont bruitées en conséquence. Deux antennes récentes de la zone
 
 Dans `sorties/terrain_recu/` :
 
-- `releves_gnss_2026-11-16.csv` à `_18.csv` : campagne de levé des regards du bourg (557 points), précision centimétrique. Le code du regard n'est noté que dans 70 % des cas, comme sur un vrai carnet. Six points ne correspondent à aucun regard connu et deux ont une précision dégradée ;
+- `releves_gnss_2026-11-16.csv` à `_18.csv` : campagne de levé des regards du bourg (554 points), précision centimétrique. Le code du regard n'est noté que dans 70 % des cas, comme sur un vrai carnet. Six points ne correspondent à aucun regard connu et deux ont une précision dégradée ;
 - `recolement_eu_extension_za.dxf` et `recolement_ep_extension_za.dxf` : plans de récolement des deux antennes manquantes, avec calques par objet, blocs REGARD à attributs (numéro, type, cote terrain, cote radier), attributs métier en XDATA sur les polylignes et cartouche dans les propriétés du dessin (entreprise, date de réception, systèmes de coordonnées) ;
 - `plan_aep_bourg_1978_scan.png` : plan fictif du réseau d'eau potable du bourg, scanné de travers, avec `plan_aep_bourg_1978_points_calage.csv` (8 vannes repérées en pixels et en Lambert 93) pour le géoréférencement.
 

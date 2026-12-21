@@ -273,7 +273,6 @@ class IntegrateurRecolement:
     def _canalisation(self, o: ObjetDxf, noeuds: dict, existantes: dict) -> None:
         a = o.attributs
         o.code_objet = a.get("code")
-        tol = self.p["tolerance_raccordement_m"]
         if not o.code_objet:
             o.statut, o.motif = "REJETE", "polyligne sans données étendues HYDROSIG"
             return
@@ -313,9 +312,10 @@ class IntegrateurRecolement:
             (0, a["code_amont"], amont, d_amont),
             (-1, a["code_aval"], aval, d_aval),
         ):
-            if d > tol:
+            if code not in self.crees and d > 0:
                 coords[indice] = (noeud[1].x, noeud[1].y)
-                remarques.append(f"extrémité recollée sur le regard existant {code} ({_m(d)})")
+                if d >= 0.01:
+                    remarques.append(f"extrémité recollée sur le regard existant {code} ({_m(d)})")
         o.motif = "; ".join(remarques) or None
         geom = LineString(coords)
         self.cur.execute(

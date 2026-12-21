@@ -295,7 +295,7 @@ def telecharger_tout(config: Configuration, dossier: Path = DOSSIER_BRUT) -> lis
         )
         source_mnt, remarque = "IGN RGE ALTI 1 m", ""
     except SourceIndisponible as erreur:
-        journal.warning("RGE ALTI indisponible (%s) : repli sur la BD ALTI", erreur)
+        journal.warning("Pyramide Lambert 93 indisponible (%s) : repli sur HIGHRES", erreur)
         valeurs, transfo = telecharger_mnt(
             mnt["url"],
             mnt["couche_repli"],
@@ -303,7 +303,7 @@ def telecharger_tout(config: Configuration, dossier: Path = DOSSIER_BRUT) -> lis
             mnt["resolution_repli_m"],
             mnt["taille_dalle_m"],
         )
-        source_mnt, remarque = "IGN BD ALTI", "repli"
+        source_mnt, remarque = "IGN RGE ALTI (pyramide WGS84G)", "repli, mailles d'environ 3 x 5 m"
     ecrire_mnt(chemin_mnt, valeurs, transfo)
     manifeste.append(
         EntreeManifeste(

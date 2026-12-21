@@ -13,7 +13,8 @@ Références consultées pour le projet. Les dates sont celles de la consultatio
 ## Données ouvertes
 
 - **BD TOPO** (IGN), service WFS de la Géoplateforme : `https://data.geopf.fr/wfs/ows`, couches `BDTOPO_V3:commune`, `BDTOPO_V3:troncon_de_route`, `BDTOPO_V3:batiment`, `BDTOPO_V3:troncon_hydrographique`. Licence Ouverte Etalab 2.0.
-- **RGE ALTI 1 m** (IGN), service WMS raster de la Géoplateforme : `https://data.geopf.fr/wms-r/wms`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32`. Altitudes NGF-IGN69. Licence Ouverte Etalab 2.0.
+- **RGE ALTI 1 m** (IGN), service WMS raster de la Géoplateforme : `https://data.geopf.fr/wms-r/wms`, couche `RGEALTI-MNT_PYR-ZIP_FXX_LAMB93_WMS`, format `image/x-bil;bits=32`. Altitudes NGF-IGN69. Licence Ouverte Etalab 2.0.
+  D'après le GetCapabilities du service (consulté le 21/12/2026), cette couche est stockée en Lambert 93 et rend la grille de 1 m telle quelle. La couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, plus connue, est stockée en coordonnées géographiques (IGNF:WGS84G) : interrogée en Lambert 93 au pas de 1 m, elle renvoie des mailles d'environ 3 × 5 m rééchantillonnées au plus proche voisin, soit des marches de près d'un mètre dans le terrain. Elle ne sert que de repli. La couche `ELEVATION.ELEVATIONGRIDCOVERAGE` est la BD ALTI au pas de 25 m ; elle n'est pas utilisée.
 - **Cadastre Etalab** (DGFiP, Etalab) : `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/`, millésime du 1er septembre 2026 (téléchargé le 21/12/2026). Licence Ouverte Etalab 2.0.
 - **OpenStreetMap** (repli pour la voirie et le bâti) : API Overpass. Licence ODbL. Non utilisé lors du téléchargement du 21/12/2026.
 

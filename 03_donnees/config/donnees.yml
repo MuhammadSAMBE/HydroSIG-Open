@@ -29,10 +29,13 @@ sources:
     licence: Licence Ouverte Etalab 2.0
   mnt:
     url: https://data.geopf.fr/wms-r/wms
-    couche: ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES
-    couche_repli: ELEVATION.ELEVATIONGRIDCOVERAGE
+    # Pyramide RGE ALTI native en Lambert 93 : grille de 1 m sans rééchantillonnage.
+    couche: RGEALTI-MNT_PYR-ZIP_FXX_LAMB93_WMS
+    # Repli : même donnée servie depuis une pyramide géographique (IGNF:WGS84G),
+    # rééchantillonnée par le serveur en mailles d'environ 3 x 5 m.
+    couche_repli: ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES
     resolution_m: 1
-    resolution_repli_m: 5
+    resolution_repli_m: 1
     taille_dalle_m: 1000
     licence: Licence Ouverte Etalab 2.0
   cadastre:

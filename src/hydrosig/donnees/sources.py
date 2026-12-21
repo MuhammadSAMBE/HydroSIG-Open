@@ -111,6 +111,7 @@ def figer_extrait(
     marge = box(xmin - 50, ymin - 50, xmax + 50, ymax + 50)
     gpkg = cible / "secteur.gpkg"
     gpkg.unlink(missing_ok=True)
+    nombres: dict[str, int] = {}
     for nom in COUCHES:
         gdf = gpd.read_file(source / "secteur.gpkg", layer=nom)
         if nom in ("voirie", "hydrographie"):
@@ -119,6 +120,7 @@ def figer_extrait(
         elif nom in ("bati", "parcelles"):
             gdf = gdf[gdf.intersects(marge)]
         gdf.reset_index(drop=True).to_file(gpkg, layer=nom, driver="GPKG")
+        nombres[f"secteur.gpkg:{nom}"] = len(gdf)
 
     with rasterio.open(source / "mnt.tif") as src:
         fenetre = from_bounds(xmin - 50, ymin - 50, xmax + 50, ymax + 50, src.transform)
@@ -130,11 +132,13 @@ def figer_extrait(
         }
     with rasterio.open(cible / "mnt.tif", "w", **profil) as dst:
         dst.write(valeurs, 1)
+    nombres["mnt.tif"] = int(valeurs.size)
 
     manifeste = json.loads((source / "manifeste.json").read_text(encoding="utf-8"))
     for entree in manifeste:
         fichier = entree["fichier"].split(":")[0]
         entree["sha256"] = empreinte(cible / fichier)
+        entree["nb_objets"] = nombres[entree["fichier"]]
         entree["remarque"] = (entree.get("remarque") + " ; " if entree.get("remarque") else "") + (
             "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
         )

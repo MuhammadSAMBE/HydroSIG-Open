@@ -61,11 +61,11 @@ Le GeoTIFF est rééchantillonné nord en haut, car une géotransformation tourn
 
 | Livrable | Résultat |
 |---|---|
-| Relevés (557 points) | 370 rapprochés par numéro, 175 par proximité, 10 non rapprochés (6 regards absents de la base, 4 ambiguïtés), 2 rejetés pour précision |
-| Regards en classe A | 162 avant, 717 après |
-| Canalisations précisées | 484 |
-| Récolement EU | 6 regards, 6 canalisations, 5 branchements intégrés |
-| Récolement EP | 4 regards, 4 canalisations intégrés |
+| Relevés (554 points) | 378 rapprochés par numéro, 165 par proximité, 9 non rapprochés (6 regards absents de la base, 3 ambiguïtés), 2 rejetés pour précision |
+| Nœuds d'assainissement en classe A | 163 avant, 715 après |
+| Canalisations précisées | 471 |
+| Récolement EU | 3 regards, 3 canalisations, 10 branchements intégrés |
+| Récolement EP | 6 regards, 6 canalisations intégrés |
 | Plan scanné | RMS 0,225 m sur 8 points, rotation de 4° corrigée |
 
-Les 545 regards rapprochés ont été comparés à la vérité terrain : tous sont à moins de 6 cm de leur position réelle, aucun rapprochement n'est faux. Un test le vérifie à chaque exécution.
+Les 543 regards rapprochés ont été comparés à la vérité terrain : tous sont à moins de 6 cm de leur position réelle, aucun rapprochement n'est faux. Un test le vérifie à chaque exécution.

@@ -4,9 +4,9 @@
     "source": "IGN BD TOPO",
     "url": "https://data.geopf.fr/wfs/ows",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:19Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
-    "nb_objets": 870,
+    "date": "2026-12-21T20:00:15Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
+    "nb_objets": 684,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
   {
@@ -14,9 +14,9 @@
     "source": "IGN BD TOPO",
     "url": "https://data.geopf.fr/wfs/ows",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:19Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
-    "nb_objets": 1661,
+    "date": "2026-12-21T20:00:15Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
+    "nb_objets": 1352,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
   {
@@ -24,9 +24,9 @@
     "source": "IGN BD TOPO",
     "url": "https://data.geopf.fr/wfs/ows",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:19Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
-    "nb_objets": 23,
+    "date": "2026-12-21T20:00:15Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
+    "nb_objets": 19,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
   {
@@ -34,8 +34,8 @@
     "source": "IGN BD TOPO",
     "url": "https://data.geopf.fr/wfs/ows",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:20Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "date": "2026-12-21T20:00:16Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
     "nb_objets": 1,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
@@ -44,9 +44,9 @@
     "source": "Cadastre Etalab",
     "url": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/cadastre-35278-parcelles.json.gz",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:20Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
-    "nb_objets": 1646,
+    "date": "2026-12-21T20:00:16Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
+    "nb_objets": 1498,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
   {
@@ -54,8 +54,8 @@
     "source": "Configuration",
     "url": "03_donnees/config/donnees.yml",
     "licence": "MIT",
-    "date": "2026-12-21T19:25:20Z",
-    "sha256": "ed3a83533a0d4c82f5b78a09748f836e7be14b4982862ddb86fbf07ca0dd2815",
+    "date": "2026-12-21T20:00:16Z",
+    "sha256": "99fa30853b356413e0d3f98f6b07ec05ba92771587b2fd7f50fbe89ac68e44e7",
     "nb_objets": 1,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   },
@@ -64,9 +64,9 @@
     "source": "IGN RGE ALTI 1 m",
     "url": "https://data.geopf.fr/wms-r/wms",
     "licence": "Licence Ouverte Etalab 2.0",
-    "date": "2026-12-21T19:25:23Z",
-    "sha256": "6f48ecfe06a24417423d02851f29af7d24609c649d742d217cdc72a37060232b",
-    "nb_objets": 1812500,
+    "date": "2026-12-21T20:00:21Z",
+    "sha256": "137f661071d5a3147f2d5634e085030f38c5e8d65ee45397cf584def5aef7167",
+    "nb_objets": 1552500,
     "remarque": "extrait figé recoupé sur l'emprise du secteur avec une marge de 50 m"
   }
 ]
