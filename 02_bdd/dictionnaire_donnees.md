@@ -856,6 +856,43 @@ Réparations avec support et famille de réseau (vue de travail)
 | daterepar | date |  |  |  |
 | famille | text |  |  |  |
 
+## Schéma `audit`
+
+Historique des modifications du patrimoine (trigger d'audit)
+
+### audit.journal (table)
+
+Une ligne par objet inséré, modifié ou supprimé dans le schéma reseau
+
+| Champ | Type | Obl. | Réf. | Description |
+|---|---|---|---|---|
+| id_journal | bigint | oui |  | Identifiant de l'entrée |
+| horodatage | timestamp with time zone | oui |  | Heure de la modification (clock_timestamp : l'ordre réel, même dans une longue transaction) |
+| utilisateur | text | oui |  | Rôle PostgreSQL connecté |
+| application | text |  |  | Programme à l'origine de la modification (application_name, « hydrosig <commande> » pour la chaîne) |
+| table_objet | text | oui |  | Table modifiée |
+| operation | text | oui |  | INSERT, UPDATE ou DELETE |
+| id_objet | bigint | oui |  | Identifiant technique de l'objet |
+| code_objet | text |  |  | Code métier de l'objet, quand il existe |
+| avant | jsonb |  |  | Valeurs avant : la ligne entière (DELETE) ou les seules colonnes modifiées (UPDATE) |
+| apres | jsonb |  |  | Valeurs après : la ligne entière (INSERT) ou les seules colonnes modifiées (UPDATE) |
+
+### audit.v_historique (vue)
+
+Historique lisible : objet, date, opération, colonnes touchées, valeurs avant et après
+
+| Champ | Type | Obl. | Réf. | Description |
+|---|---|---|---|---|
+| code_objet | text |  |  |  |
+| horodatage | timestamp with time zone |  |  |  |
+| operation | text |  |  |  |
+| table_objet | text |  |  |  |
+| application | text |  |  |  |
+| utilisateur | text |  |  |  |
+| colonnes | text[] |  |  |  |
+| avant | jsonb |  |  |  |
+| apres | jsonb |  |  |  |
+
 ## Domaines de valeurs
 
 - **ref.classe_precision** : `A` Classe A, `B` Classe B, `C` Classe C (au-delà de 1,50 m ou inconnue)

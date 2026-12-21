@@ -66,10 +66,12 @@ flowchart LR
 | Valorisation | `make valorisation` | `reseau`, `controle` | | Atlas, fiches, profils, DXF, carte web, tableau de bord |
 | Terrain | `make terrain` | GeoPackage de diffusion | | Projet QField et son archive |
 | Retour terrain | `make importer-terrain` | `saisies.gpkg` | `reseau.intervention`, `controle.anomalie` | Journal des rejets |
+| Traçage | `make tracer` | `reseau` | | Couche amont ou aval, bilan au journal |
 
 ## Principes
 
 - La base calcule ce qui se déduit des géométries et des cotes : longueur, pente, profondeur, classe de précision. Triggers et colonnes générées le font à chaque écriture : aucun script ne peut l'oublier.
 - Chaque fichier reçu est un lot, repéré par son empreinte SHA-256. Relancer une étape ne double rien.
+- Toute modification du patrimoine est journalisée par trigger dans `audit.journal`, avec la commande qui l'a faite et les seules colonnes changées.
 - Les règles de contrôle sont des requêtes SQL décrites dans un fichier YAML, avec leur seuil et leur gravité. Ajouter une règle de détection ne demande pas de code Python.
 - Les sorties de `sorties/` sont reproductibles et non versionnées. Seules la carte web et le tableau de bord, publiés par GitHub Pages, sont versionnés dans `docs/`.

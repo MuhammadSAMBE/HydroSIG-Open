@@ -7,7 +7,7 @@ UV := uv run
 .DEFAULT_GOAL := aide
 .PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
 	bdd-init dictionnaire diagrammes telecharger figer-extrait donnees integration controles \
-	raepa valorisation terrain importer-terrain lint formater tests tout nettoyer
+	raepa valorisation terrain tracer importer-terrain lint formater tests tout nettoyer
 
 aide: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -72,6 +72,11 @@ valorisation: ## Atlas PDF (PyQGIS), fiches, profils en long, DXF, carte web et 
 terrain: ## Projet QField (formulaires, listes de valeurs, contraintes) et son archive zip
 	$(UV) hydrosig projet-terrain
 
+CODE ?= EU-PR-0008
+SENS ?= amont
+tracer: ## Trace l'amont ou l'aval d'un ouvrage (CODE=EU-PR-0008 SENS=amont)
+	$(UV) hydrosig tracer $(CODE) --sens $(SENS)
+
 SAISIES ?= sorties/terrain_qfield/saisies.gpkg
 importer-terrain: ## Intègre les saisies QField rapportées (SAISIES=chemin/saisies.gpkg)
 	$(UV) hydrosig importer-terrain $(SAISIES)
@@ -87,7 +92,7 @@ formater: ## Formate le code Python (ruff)
 tests: ## Lance les tests (pytest)
 	$(UV) pytest
 
-tout: installer bdd-demarrer bdd-init donnees integration controles raepa valorisation terrain lint tests ## Chaîne complète
+tout: installer bdd-demarrer bdd-init donnees integration controles raepa valorisation terrain tracer lint tests ## Chaîne complète
 
 nettoyer: ## Supprime les sorties générées et les caches
 	rm -rf sorties .pytest_cache .ruff_cache

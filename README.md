@@ -22,13 +22,13 @@ Le projet reproduit le travail d'un géomaticien en bureau d'études réseaux, d
 | Mission d'un géomaticien réseaux | Dans le projet |
 |---|---|
 | Analyse du cahier des charges et cadrage d'une mission de géoréférencement | [Cahier des charges fictif](01_cadrage/cahier_des_charges.md), [note de cadrage](01_cadrage/note_de_cadrage.md) avec matrice de traçabilité, [planning](01_cadrage/planning.md), [risques](01_cadrage/risques.md) |
-| Gestion de base de données, conversion entre modèles de données | [MCD, MLD, MPD PostGIS](02_bdd), nomenclatures, triggers, export au géostandard RAEPA v1.1 |
+| Gestion de base de données, conversion entre modèles de données | [MCD, MLD, MPD PostGIS](02_bdd), nomenclatures, triggers, historique des modifications par trigger d'audit, export au géostandard RAEPA v1.1 |
 | Préparation de projets QGIS pour les équipes de terrain | [Projet QField généré par PyQGIS](06_terrain) : formulaires à onglets, listes de valeurs, contraintes, retour des saisies en base |
 | Intégration de données de terrain et de plans de récolement | [Relevés GNSS, récolements DXF, plan scanné calé](04_integration), chaque fichier tracé par son empreinte |
 | Contrôle topographique, topologique et attributaire, corrections | [20 règles SQL](05_controles), corrections automatiques tracées, rapport ISO 19157 |
-| Analyse de la cohérence hydraulique | Contre-pentes, sens d'écoulement, pentes faibles, diamètres décroissants, [profils en long](07_valorisation) |
+| Analyse de la cohérence hydraulique | Contre-pentes, sens d'écoulement, pentes faibles, diamètres décroissants, [profils en long](07_valorisation), [traçage amont et aval](02_bdd#traçage-amont-et-aval) |
 | Plans, atlas des réseaux et fiches ouvrages | [Atlas A3 au 1/1000 en PyQGIS](07_valorisation), fiches ouvrages, DXF aux couleurs NF P 98-332 |
-| Développement et optimisation des process internes | Chaîne reproductible (`make tout`), 100 tests, intégration continue, [équivalences FME vers Python](docs/equivalences_fme_python.md) |
+| Développement et optimisation des process internes | Chaîne reproductible (`make tout`), 106 tests, intégration continue, [équivalences FME vers Python](docs/equivalences_fme_python.md) |
 
 ## Résultats sur le jeu fictif
 
@@ -45,6 +45,7 @@ Le projet reproduit le travail d'un géomaticien en bureau d'études réseaux, d
 | RAEPA | 4 386 objets exportés, conformes aux listes de valeurs du standard |
 | Livrables | Atlas de 20 planches, 24 fiches ouvrages, 7 profils en long, DXF de 8 995 entités sur 24 calques |
 | Terrain | Projet QField de 14 couches, 3 formulaires, 122 anomalies à vérifier sur place |
+| Traçage | En amont du poste EU-PR-0008 : 64 canalisations, 2 972 m, 100 branchements raccordés |
 
 Les erreurs injectées sont listées dans un manifeste. Il permet de mesurer ce que les contrôles trouvent, ce qu'aucun jeu de données réel ne permet.
 

@@ -13,7 +13,7 @@ import psycopg
 from hydrosig.config import RACINE
 
 FICHIER_DICTIONNAIRE = RACINE / "02_bdd" / "dictionnaire_donnees.md"
-SCHEMAS_DOCUMENTES = ("reseau", "terrain", "controle", "ref", "raepa")
+SCHEMAS_DOCUMENTES = ("reseau", "terrain", "controle", "ref", "raepa", "audit")
 
 _REQUETE_RELATIONS = """
 SELECT c.relname, CASE c.relkind WHEN 'v' THEN 'vue' ELSE 'table' END,

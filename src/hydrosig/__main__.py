@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from collections.abc import Callable
 
@@ -104,6 +105,14 @@ def _projet_terrain(_: argparse.Namespace) -> None:
     preparer_projet()
 
 
+def _tracer(args: argparse.Namespace) -> None:
+    from hydrosig.bdd import connexion
+    from hydrosig.tracage import tracer_et_exporter
+
+    with connexion() as conn:
+        tracer_et_exporter(conn, args.code, args.sens)
+
+
 def _importer_terrain(args: argparse.Namespace) -> None:
     from pathlib import Path
 
@@ -168,6 +177,17 @@ COMMANDES: dict[str, Commande] = {
         _projet_terrain,
         [],
     ),
+    "tracer": (
+        "trace l'amont ou l'aval d'un nœud ou d'une canalisation (assainissement, pluvial)",
+        _tracer,
+        [
+            ("code", {"help": "code du nœud ou de la canalisation, par exemple EU-PR-0008"}),
+            (
+                "--sens",
+                {"choices": ["amont", "aval"], "default": "aval", "help": "sens du parcours"},
+            ),
+        ],
+    ),
     "importer-terrain": (
         "intègre en base les saisies QField rapportées du terrain",
         _importer_terrain,
@@ -194,6 +214,8 @@ def construire_analyseur() -> argparse.ArgumentParser:
 def main(arguments: list[str] | None = None) -> int:
     args = construire_analyseur().parse_args(arguments)
     fichier = configurer_journal(args.commande)
+    # Transmis par libpq à PostgreSQL : le journal d'audit sait quelle commande a écrit.
+    os.environ["PGAPPNAME"] = f"hydrosig {args.commande}"
     try:
         args.fonction(args)
     except Exception as erreur:

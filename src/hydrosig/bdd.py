@@ -17,7 +17,7 @@ from hydrosig.config import RACINE, SRID_LAMBERT93, ParametresBdd, charger_param
 journal = logging.getLogger(__name__)
 
 DOSSIER_SQL = RACINE / "02_bdd" / "sql"
-SCHEMAS_METIER = ("raepa", "controle", "terrain", "reseau", "ref")
+SCHEMAS_METIER = ("audit", "raepa", "controle", "terrain", "reseau", "ref")
 
 
 @contextmanager

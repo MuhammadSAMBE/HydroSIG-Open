@@ -20,6 +20,7 @@ Base PostgreSQL/PostGIS qui porte le patrimoine des réseaux d'eau potable et d'
 - `terrain` : relevés topographiques, objets de récolement DXF, plans scannés géoréférencés.
 - `controle` : règles, passages de contrôle, anomalies et corrections.
 - `raepa` : vues d'export au géostandard RAEPA v1.1.
+- `audit` : journal des modifications du patrimoine, alimenté par trigger.
 
 ## Calculs faits par la base
 
@@ -28,6 +29,33 @@ Base PostgreSQL/PostGIS qui porte le patrimoine des réseaux d'eau potable et d'
 - Profondeur des nœuds : `z_tn - z_radier` (colonne générée).
 - Classe de précision A, B ou C à partir de l'incertitude de localisation, avec le seuil de 0,40 m pour un ouvrage rigide et 0,50 m pour un ouvrage flexible (arrêté du 15 février 2012). Le classement des matériaux en rigide ou flexible est une hypothèse du projet : PE, PP et plomb sont classés flexibles.
 - Horodatage de chaque modification.
+
+## Traçage amont et aval
+
+`reseau.tracer(code, sens)` renvoie les canalisations à l'amont ou à l'aval d'un nœud ou d'une canalisation, avec la distance cumulée depuis le départ. Le parcours est une requête récursive sur la topologie arcs-nœuds ; le chemin déjà suivi est gardé pour ne pas tourner sur une boucle. pgRouting n'est pas fourni par l'image PostGIS du projet, et il n'est pas nécessaire pour suivre un écoulement.
+
+L'eau potable est refusée : sur un réseau maillé sous pression, le sens d'écoulement dépend de la demande et amont ou aval n'a pas de sens.
+
+```bash
+make tracer CODE=EU-PR-0008 SENS=amont   # ou : uv run hydrosig tracer EU-PR-0008 --sens amont
+```
+
+La commande donne le linéaire, le nombre de branchements raccordés, les ouvrages traversés et les extrémités du parcours. Elle écrit la couche dans `sorties/tracage/`. En amont du poste EU-PR-0008, sur la base contrôlée : 64 canalisations, 2 972 m, 100 branchements et deux autres postes de refoulement.
+
+Le traçage révèle aussi les erreurs de sens. Depuis EU-R-0092 vers l'aval, le parcours se divise au poste EU-PR-0010 : la canalisation EU-C-0028 y part à contre-sens. C'est une erreur injectée, déjà signalée par la règle HYD_SENS_INVERSE.
+
+## Historique des modifications
+
+Un trigger d'audit écrit dans `audit.journal` chaque insertion, modification ou suppression des tables `reseau.noeud`, `regard`, `ouvrage`, `canalisation`, `branchement` et `intervention`. Pour une modification, seules les colonnes changées sont gardées, avec leur valeur avant et après. La géométrie est stockée en WKT. Une écriture qui ne change rien ne laisse pas de trace.
+
+La colonne `application` indique la commande à l'origine de la modification : `hydrosig integrer`, `hydrosig controler`, etc. La chaîne la transmet à PostgreSQL par `application_name`. Une modification faite dans QGIS ou pgAdmin porte le nom de ce logiciel.
+
+```sql
+SELECT horodatage, operation, application, colonnes, avant, apres
+FROM audit.v_historique WHERE code_objet = 'UNI-R-0018' ORDER BY horodatage;
+```
+
+Sur la chaîne complète, le journal compte environ 8 000 lignes pour 6 Mo. Le surcoût est de l'ordre de 2 secondes sur `make tout`.
 
 ## Conversion vers RAEPA
 

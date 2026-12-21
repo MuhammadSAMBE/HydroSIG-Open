@@ -124,7 +124,29 @@ make importer-terrain SAISIES=chemin/vers/saisies.gpkg
 
 Le journal liste ce qui est intégré, les rejets et les écarts de profondeur de plus de 10 cm. Une anomalie infirmée et justifiée passe au statut ACCEPTEE. Elle sort des anomalies à traiter et des taux ISO 19157. Les passages suivants de `make controles` la reprennent comme acceptée, tant que la règle, l'objet et l'objet lié restent les mêmes.
 
-## 6. Consulter la base
+## 6. Tracer l'amont ou l'aval
+
+```bash
+make tracer CODE=EU-PR-0008 SENS=amont
+uv run hydrosig tracer EU-R-0092 --sens aval
+```
+
+Le départ est un code de nœud ou de canalisation, sur l'assainissement ou le pluvial. Le journal donne le linéaire, les branchements raccordés, les ouvrages traversés et les extrémités : têtes de réseau vers l'amont, points d'arrivée vers l'aval. La couche est écrite dans `sorties/tracage/<code>_<sens>.gpkg`, avec pour chaque canalisation son rang et sa distance au départ.
+
+Usages courants : compter les branchements raccordés à un poste avant une coupure, suivre une pollution jusqu'à l'exutoire, repérer une canalisation saisie à contre-sens (le parcours vers l'aval se divise là où il ne devrait pas).
+
+## 7. Retrouver l'historique d'un objet
+
+Toute modification du patrimoine est journalisée dans `audit.journal`. La vue `audit.v_historique` la présente par objet :
+
+```sql
+SELECT horodatage, operation, application, colonnes, avant, apres
+FROM audit.v_historique WHERE code_objet = 'EU-R-0028' ORDER BY horodatage;
+```
+
+`application` dit quelle commande a écrit (`hydrosig integrer`, `hydrosig controler`, ou le logiciel utilisé). `avant` et `apres` ne contiennent que les colonnes modifiées.
+
+## 8. Consulter la base
 
 ```bash
 make pgadmin   # http://localhost:5050
@@ -137,5 +159,6 @@ Dans QGIS, créer une connexion PostgreSQL avec les paramètres de `.env` (hôte
 | `reseau.v_canalisation`, `reseau.v_regard`, `reseau.v_ouvrage` | Patrimoine avec libellés des nomenclatures |
 | `controle.v_anomalie` | Anomalies avec règle, gravité, statut et vérification terrain |
 | `raepa.*` | Tables du géostandard RAEPA, prêtes à exporter |
+| `audit.v_historique` | Historique des modifications, objet par objet |
 
 Le dictionnaire de données complet est dans [02_bdd/dictionnaire_donnees.md](../02_bdd/dictionnaire_donnees.md).

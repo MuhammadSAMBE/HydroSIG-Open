@@ -47,6 +47,9 @@ Le MPD correspond aux scripts SQL de [sql/](sql), exécutés dans l'ordre par `m
 | [04_terrain_controle.sql](sql/04_terrain_controle.sql) | Relevés, récolements, plans scannés, contrôle qualité |
 | [05_vues.sql](sql/05_vues.sql) | Vues de consultation et de synthèse |
 | [06_raepa.sql](sql/06_raepa.sql) | Listes de valeurs et vues d'export RAEPA v1.1 |
+| [07_controle.sql](sql/07_controle.sql) | Fonctions et vue des contrôles qualité |
+| [08_tracage.sql](sql/08_tracage.sql) | Traçage amont et aval (`reseau.tracer`) |
+| [09_audit.sql](sql/09_audit.sql) | Schéma `audit` : journal des modifications par trigger |
 
 Choix physiques :
 
