@@ -1,0 +1,132 @@
+{% extends "base.html.j2" %}
+{% block titre %}Rapport d'intégration des données terrain{% endblock %}
+{% block contenu %}
+{% set apparies = (bilan_releves.comptes.get('CODE', 0) + bilan_releves.comptes.get('PROXIMITE', 0)) %}
+<section>
+  <h2>Synthèse</h2>
+  <div class="chiffres">
+    <div class="chiffre"><b>{{ lots | length }}</b><span>fichiers intégrés</span></div>
+    <div class="chiffre"><b>{{ apparies }}</b><span>regards mis à jour par levé GNSS</span></div>
+    <div class="chiffre"><b>{{ bilan_releves.comptes.get('canalisations_precisees', 0) }}</b><span>canalisations passées à la précision du levé</span></div>
+    <div class="chiffre"><b>{{ classes_avant.get('A', 0) }} &rarr; {{ classes_apres.get('A', 0) }}</b><span>nœuds d'assainissement en classe A</span></div>
+  </div>
+  {% if bilan_releves.ignores %}
+  <p class="note">Fichiers déjà intégrés lors d'un passage précédent, ignorés : {{ bilan_releves.ignores | join(', ') }}.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Lots importés</h2>
+  <table>
+    <tr><th>Type</th><th>Fichier</th><th>SHA-256</th><th class="n">Lus</th><th class="n">Intégrés</th><th class="n">Non intégrés</th><th>Date</th></tr>
+    {% for l in lots %}
+    <tr><td>{{ l.type }}</td><td>{{ l.fichier }}</td><td><code>{{ l.sha }}…</code></td><td class="n">{{ l.lus }}</td><td class="n">{{ l.integres }}</td><td class="n">{{ l.rejetes }}</td><td>{{ l.date }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>Relevés GNSS des regards</h2>
+  <p>Seuils : précision maximale {{ parametres.releves.precision_max_xy_m | fr(2) }} m en XY et {{ parametres.releves.precision_max_z_m | fr(2) }} m en Z,
+  appariement sans code jusqu'à {{ parametres.releves.tolerance_appariement_m | fr(1) }} m si le deuxième regard est au moins
+  {{ parametres.releves.rapport_ambiguite | fr(1) }} fois plus loin.</p>
+  <table>
+    <tr><th>Résultat</th><th class="n">Points</th></tr>
+    <tr><td>Apparié par le numéro du regard</td><td class="n">{{ bilan_releves.comptes.get('CODE', 0) }}</td></tr>
+    <tr><td>Apparié au regard le plus proche</td><td class="n">{{ bilan_releves.comptes.get('PROXIMITE', 0) }}</td></tr>
+    <tr><td>Non apparié</td><td class="n">{{ bilan_releves.comptes.get('NON_APPARIE', 0) }}</td></tr>
+    <tr><td>Rejeté (précision)</td><td class="n">{{ bilan_releves.comptes.get('REJETE', 0) }}</td></tr>
+    <tr><td>Ligne illisible</td><td class="n">{{ bilan_releves.lignes_rejetees | length }}</td></tr>
+  </table>
+
+  <h3>Écarts entre la base et le terrain (points appariés)</h3>
+  <table>
+    <tr><th>Appariement</th><th class="n">Points</th><th class="n">XY médian</th><th class="n">XY 95 %</th><th class="n">XY max</th>
+        <th class="n">Z tampon médian</th><th class="n">Z tampon max</th><th class="n">Radier médian</th><th class="n">Radier max</th></tr>
+    {% for e in ecarts %}
+    <tr><td>{{ 'Par numéro' if e.methode == 'CODE' else 'Par proximité' }}</td><td class="n">{{ e.nombre }}</td>
+        <td class="n">{{ e.xy_med | fr(2) }} m</td><td class="n">{{ e.xy_p95 | fr(2) }} m</td><td class="n">{{ e.xy_max | fr(2) }} m</td>
+        <td class="n">{{ e.z_med | fr(2) }} m</td><td class="n">{{ e.z_max | fr(2) }} m</td><td class="n">{{ e.fe_med | fr(2) }} m</td><td class="n">{{ e.fe_max | fr(2) }} m</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">L'appariement par proximité ne retient que les regards proches de leur position réelle : ses écarts sont plus faibles par construction.</p>
+
+  {% if gros_ecarts %}
+  <h3>Regards déplacés de plus de 2 m</h3>
+  <p>Ces regards étaient mal placés dans la base. Leur position est corrigée ; l'écart reste tracé dans <code>terrain.releve</code>.</p>
+  <table>
+    <tr><th>Regard</th><th>Point</th><th class="n">Écart XY</th><th class="n">Écart Z tampon</th></tr>
+    {% for g in gros_ecarts %}
+    <tr><td>{{ g.code }}</td><td>{{ g.matricule }}</td><td class="n">{{ g.ecart_xy | fr(2) }} m</td><td class="n">{{ g.ecart_z | fr(2) }} m</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Points non intégrés</h3>
+  <table>
+    <tr><th>Fichier</th><th>Point</th><th>Code noté</th><th>Statut</th><th>Motif</th><th class="n">X</th><th class="n">Y</th></tr>
+    {% for p in non_integres %}
+    <tr><td>{{ p.fichier }}</td><td>{{ p.matricule }}</td><td>{{ p.code }}</td>
+        <td class="{{ 'bloquant' if p.statut == 'REJETE' else 'alerte' }}">{{ p.statut }}</td><td>{{ p.motif }}</td>
+        <td class="n">{{ p.x | fr(2) }}</td><td class="n">{{ p.y | fr(2) }}</td></tr>
+    {% endfor %}
+    {% for l in bilan_releves.lignes_rejetees %}
+    <tr><td>{{ l.fichier }}</td><td>ligne {{ l.ligne }}</td><td></td><td class="bloquant">ILLISIBLE</td><td>{{ l.motif }}</td><td></td><td></td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>Plans de récolement DXF</h2>
+  {% for b in bilans_dxf %}
+  <h3>{{ b.fichier }}</h3>
+  {% if b.ignore %}
+  <p class="note">Déjà intégré, ignoré.</p>
+  {% else %}
+  <p>{{ b.cartouche.get('ENTREPRISE') or 'Entreprise non renseignée' }}, réception du {{ b.cartouche.get('DATE_RECEPTION') | date_fr }},
+     {{ b.cartouche.get('SYSTEME_XY') or 'système non renseigné' }}, {{ b.cartouche.get('SYSTEME_Z') or '' }}.</p>
+  <table>
+    <tr><th>Objet</th><th class="n">Intégrés</th><th class="n">Déjà en base</th><th class="n">Rejetés</th></tr>
+    {% for nature, c in b.comptes.items() %}
+    <tr><td>{{ nature | lower }}</td><td class="n">{{ c.get('INTEGRE', 0) }}</td><td class="n">{{ c.get('EXISTANT', 0) }}</td><td class="n">{{ c.get('REJETE', 0) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if b.remarques %}
+  <ul>{% for r in b.remarques %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section>
+  <h2>Plans scannés</h2>
+  {% for p in bilans_plans %}
+  <h3>{{ p.fichier }}</h3>
+  {% if p.get('ignore') %}
+  <p class="note">Déjà intégré, ignoré.</p>
+  {% else %}
+  <p>Transformation affine sur {{ p.points | length }} points de calage. RMS <b>{{ p.rms_m | fr(3) }} m</b>
+     (seuil {{ parametres.plan_scanne.rms_max_m | fr(2) }} m), rotation du scan {{ p.rotation_deg | fr(2) }}°,
+     pixel de {{ p.echelle_m_par_pixel[0] | fr(3) }} × {{ p.echelle_m_par_pixel[1] | fr(3) }} m. GeoTIFF : <code>{{ p.geotiff }}</code>.</p>
+  <table>
+    <tr><th>Point</th><th class="n">Colonne</th><th class="n">Ligne</th><th class="n">X</th><th class="n">Y</th><th class="n">Résidu</th></tr>
+    {% for c in p.points %}
+    <tr><td>{{ c.point }}</td><td class="n">{{ c.colonne | fr(1) }}</td><td class="n">{{ c.ligne | fr(1) }}</td>
+        <td class="n">{{ c.x | fr(2) }}</td><td class="n">{{ c.y | fr(2) }}</td><td class="n">{{ c.residu_m | fr(2) }} m</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section>
+  <h2>Méthode</h2>
+  <p>Chaque fichier est enregistré comme lot avec son empreinte SHA-256 : un fichier déjà intégré n'est pas repris.</p>
+  <p>Pour un regard levé, la position, la cote tampon et la cote radier de la base sont remplacées par le levé. L'écart avec l'ancienne valeur est conservé.
+     Les extrémités des canalisations suivent le déplacement du regard sans être recollées dessus, pour qu'un défaut d'accrochage reste visible aux contrôles.
+     Les fils d'eau des canalisations ne sont pas modifiés.</p>
+  <p>Les objets des récolements sont rattachés aux regards existants par leur numéro ; une polyligne dont les extrémités sont à plus de
+     {{ parametres.recolements.tolerance_raccordement_m | fr(2) }} m de ses regards est rejetée.</p>
+  <p>Couches de vérification pour QGIS : <code>integration.gpkg</code> (relevés avec statut et motif, objets des récolements).</p>
+</section>
+{% endblock %}

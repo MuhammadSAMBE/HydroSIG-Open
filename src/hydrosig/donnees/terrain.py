@@ -132,6 +132,8 @@ def ecrire_recolements(verite: Reseau, resultat: ResultatDegradation, dossier: P
 
     Calques par réseau, regards en blocs avec attributs, canalisations en polylignes
     avec étiquette et données étendues (XDATA) reprenant matériau, diamètre et fils d'eau.
+    Le cartouche (propriétés du dessin) donne l'entreprise, la date de réception et le
+    système de coordonnées.
     """
     fichiers = []
     noeuds = verite.noeuds.set_index("code")
@@ -141,13 +143,22 @@ def ecrire_recolements(verite: Reseau, resultat: ResultatDegradation, dossier: P
         doc = ezdxf.new("R2013", setup=True)
         doc.units = ezdxf.units.M
         doc.appids.add("HYDROSIG")
+        annee = int(canal.loc[retenu["canalisations"], "annee_pose"].max())
+        for cle, valeur in (
+            ("ENTREPRISE", "Entreprise de travaux fictive"),
+            ("DATE_RECEPTION", date(annee, 11, 15).isoformat()),
+            ("SYSTEME_XY", "RGF93 / Lambert-93 (EPSG:2154)"),
+            ("SYSTEME_Z", "NGF-IGN69"),
+            ("CLASSE_PRECISION", "A"),
+        ):
+            doc.header.custom_vars.append(cle, valeur)
         couleur = {"EU": 1, "EP": 5}[reseau]
         for calque in ("CANALISATION", "REGARD", "BRANCHEMENT", "TEXTE"):
             doc.layers.add(f"{reseau}_{calque}", color=couleur if calque != "TEXTE" else 7)
         bloc = doc.blocks.new(name="REGARD")
         bloc.add_circle((0, 0), radius=0.5)
         bloc.add_line((-0.35, -0.35), (0.35, 0.35))
-        for i, etiquette in enumerate(("NUMERO", "ZTN", "ZRADIER")):
+        for i, etiquette in enumerate(("NUMERO", "TYPE", "ZTN", "ZRADIER")):
             bloc.add_attdef(etiquette, insert=(0.8, 0.6 - i * 0.7), dxfattribs={"height": 0.5})
         msp = doc.modelspace()
 
@@ -160,6 +171,7 @@ def ecrire_recolements(verite: Reseau, resultat: ResultatDegradation, dossier: P
             insertion.add_auto_attribs(
                 {
                     "NUMERO": code,
+                    "TYPE": n["type_regard"],
                     "ZTN": f"{n['z_tn']:.2f}",
                     "ZRADIER": f"{n['z_radier']:.2f}",
                 }
@@ -179,6 +191,7 @@ def ecrire_recolements(verite: Reseau, resultat: ResultatDegradation, dossier: P
                     (1040, float(c["fe_aval"])),
                     (1000, c["code_amont"]),
                     (1000, c["code_aval"]),
+                    (1070, int(c["annee_pose"])),
                 ],
             )
             pente = (c["fe_amont"] - c["fe_aval"]) / c.geometry.length * 100
@@ -202,6 +215,7 @@ def ecrire_recolements(verite: Reseau, resultat: ResultatDegradation, dossier: P
                     (1000, b["materiau"]),
                     (1070, int(b["diametre_mm"])),
                     (1000, b["id_parcelle"]),
+                    (1070, int(b["annee_pose"])),
                 ],
             )
         msp.add_text(

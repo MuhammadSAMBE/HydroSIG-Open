@@ -80,6 +80,12 @@ def _generer(args: argparse.Namespace) -> None:
     journal.info("Génération terminée : %s", bilan)
 
 
+def _integrer(_: argparse.Namespace) -> None:
+    from hydrosig.integration.chaine import integrer
+
+    integrer()
+
+
 Commande = tuple[str, Callable[[argparse.Namespace], None], list[tuple[str, dict]]]
 
 COMMANDES: dict[str, Commande] = {
@@ -108,6 +114,11 @@ COMMANDES: dict[str, Commande] = {
             ),
             ("--sans-bdd", {"action": "store_true", "help": "ne pas charger la base"}),
         ],
+    ),
+    "integrer": (
+        "intègre les relevés, récolements DXF et plans scannés reçus du terrain",
+        _integrer,
+        [],
     ),
 }
 

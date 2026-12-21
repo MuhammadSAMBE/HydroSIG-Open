@@ -286,6 +286,9 @@ Entité lue dans un plan de récolement DXF
 | calque | text | oui |  | Calque DXF |
 | type_entite | text | oui |  | Type d'entité DXF (INSERT, LWPOLYLINE, ...) |
 | attributs | jsonb | oui |  | Attributs de bloc (ATTRIB) et données étendues |
+| code_objet | text |  |  | Code de l'objet du patrimoine créé ou rapproché |
+| statut | text | oui |  | LU, INTEGRE (objet créé), EXISTANT (objet déjà en base) ou REJETE |
+| motif | text |  |  | Motif du rejet ou écart constaté avec la base |
 | geom | geometry(Geometry,2154) | oui |  | Géométrie, Lambert 93 |
 
 ### terrain.plan_scanne (table)
@@ -321,6 +324,10 @@ Point levé sur le terrain (tampon de regard, ouvrage), avant appariement
 | date_leve | date |  |  | Date du levé |
 | id_noeud | bigint |  | reseau.noeud | Nœud du patrimoine apparié |
 | distance_appariement_m | numeric(7,3) |  |  | Distance entre le point levé et le nœud apparié (m) |
+| methode_appariement | text |  |  | CODE (numéro de regard noté) ou PROXIMITE (regard le plus proche sans ambiguïté) |
+| ecart_xy_m | numeric(7,3) |  |  | Écart planimétrique entre la position en base avant intégration et le levé (m) |
+| ecart_z_tn_m | numeric(7,3) |  |  | Cote tampon levée moins cote terrain en base avant intégration (m) |
+| ecart_radier_m | numeric(7,3) |  |  | Cote radier levée moins cote radier en base avant intégration (m) |
 | statut | text | oui |  | APPARIE, NON_APPARIE ou REJETE |
 | motif | text |  |  | Motif du rejet ou du non-appariement |
 | geom | geometry(Point,2154) | oui |  | Position levée, Lambert 93 |

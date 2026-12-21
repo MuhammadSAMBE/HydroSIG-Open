@@ -11,33 +11,13 @@ from PIL import Image
 
 from hydrosig.donnees import telechargement
 from hydrosig.donnees.configuration import charger_configuration
-from hydrosig.donnees.degradation import ERREURS_PREVUES, Degradeur
+from hydrosig.donnees.degradation import ERREURS_PREVUES
 from hydrosig.donnees.generateur import LIMITE_SECTEUR, MATERIAU_DIAMETRES, Generateur
-from hydrosig.donnees.sources import Mnt, charger_secteur
+from hydrosig.donnees.sources import Mnt
 from hydrosig.donnees.telechargement import DOSSIER_FIGE, SourceIndisponible, empreinte
 from hydrosig.donnees.terrain import ecrire_plan_scanne, ecrire_recolements, ecrire_releves
 
 GRAVITAIRE = ("EU", "UNI", "EP")
-
-
-@pytest.fixture(scope="module")
-def config():
-    return charger_configuration()
-
-
-@pytest.fixture(scope="module")
-def donnees():
-    return charger_secteur("fige")
-
-
-@pytest.fixture(scope="module")
-def verite(config, donnees):
-    return Generateur(config, donnees).generer()
-
-
-@pytest.fixture(scope="module")
-def resultat(config, verite):
-    return Degradeur(verite, config.graine).executer()
 
 
 # Extrait figé et configuration

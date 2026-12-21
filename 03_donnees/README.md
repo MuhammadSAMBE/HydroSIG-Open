@@ -125,7 +125,7 @@ Les positions sont bruitées en conséquence. Deux antennes récentes de la zone
 Dans `sorties/terrain_recu/` :
 
 - `releves_gnss_2026-11-16.csv` à `_18.csv` : campagne de levé des regards du bourg (557 points), précision centimétrique. Le code du regard n'est noté que dans 70 % des cas, comme sur un vrai carnet. Six points ne correspondent à aucun regard connu et deux ont une précision dégradée ;
-- `recolement_eu_extension_za.dxf` et `recolement_ep_extension_za.dxf` : plans de récolement des deux antennes manquantes, avec calques par objet, blocs REGARD à attributs (numéro, cote terrain, cote radier) et attributs métier en XDATA sur les polylignes ;
+- `recolement_eu_extension_za.dxf` et `recolement_ep_extension_za.dxf` : plans de récolement des deux antennes manquantes, avec calques par objet, blocs REGARD à attributs (numéro, type, cote terrain, cote radier), attributs métier en XDATA sur les polylignes et cartouche dans les propriétés du dessin (entreprise, date de réception, systèmes de coordonnées) ;
 - `plan_aep_bourg_1978_scan.png` : plan fictif du réseau d'eau potable du bourg, scanné de travers, avec `plan_aep_bourg_1978_points_calage.csv` (8 vannes repérées en pixels et en Lambert 93) pour le géoréférencement.
 
 ## Sorties

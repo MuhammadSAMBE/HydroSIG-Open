@@ -1,0 +1,31 @@
+# Paramètres de l'intégration des livrables terrain.
+# Les seuils sont des hypothèses de projet, à ajuster avec le maître d'ouvrage.
+
+releves:
+  # Au-delà, le point n'est pas intégré : la classe A (40 cm) ne serait plus garantie
+  # une fois ajoutées l'erreur de rattachement et celle de pointé du tampon.
+  precision_max_xy_m: 0.10
+  precision_max_z_m: 0.10
+  # Appariement par proximité quand le code du regard n'a pas été noté.
+  tolerance_appariement_m: 3.0
+  # Le plus proche n'est retenu que si le deuxième est au moins 1,5 fois plus loin.
+  rapport_ambiguite: 1.5
+  # Code noté mais point trop loin du regard en base : erreur de saisie probable.
+  distance_max_code_m: 15.0
+  # Seuls les nœuds d'assainissement sont levés dans cette campagne.
+  reseaux: [EU, UNI, EP]
+
+recolements:
+  # Écart admis entre l'extrémité d'une polyligne et l'insertion de son regard.
+  tolerance_raccordement_m: 0.10
+  # Incertitude retenue pour un récolement réceptionné en classe A.
+  incertitude_xy_m: 0.10
+  incertitude_z_m: 0.05
+  # Recherche de la canalisation desservie à partir du point de piquage du branchement.
+  tolerance_piquage_m: 1.0
+  systeme_attendu: "EPSG:2154"
+
+plan_scanne:
+  # Au-delà, le calage est refusé : il faut revoir les points de calage.
+  rms_max_m: 1.0
+  points_min: 4

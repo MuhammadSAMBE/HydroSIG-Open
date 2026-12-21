@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}{% endblock %} - HydroSIG Open</title>
+<style>
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: #1f2933; margin: 0; background: #f5f7fa; }
+  header { background: #12355b; color: #fff; padding: 1.2rem 2rem; }
+  header h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+  header p { margin: .3rem 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem 2rem 3rem; }
+  section { background: #fff; border: 1px solid #d9e2ec; border-radius: 6px; padding: 1rem 1.4rem; margin-top: 1.2rem; }
+  h2 { font-size: 1.15rem; color: #12355b; margin: .2rem 0 .8rem; }
+  h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: .4rem 0 .8rem; }
+  th, td { border-bottom: 1px solid #e4e7eb; padding: .35rem .6rem; text-align: left; }
+  th { background: #f0f4f8; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chiffres { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .chiffre { flex: 1 1 150px; background: #f0f4f8; border-radius: 6px; padding: .7rem 1rem; }
+  .chiffre b { display: block; font-size: 1.5rem; color: #12355b; }
+  .chiffre span { font-size: .85rem; color: #52606d; }
+  .ok { color: #1f7a4d; } .alerte { color: #b44d12; } .bloquant { color: #b3261e; }
+  .note { font-size: .85rem; color: #52606d; }
+  footer { text-align: center; font-size: .8rem; color: #7b8794; padding: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ self.titre() }}</h1>
+  <p>Saint-Grégoire (35278), réseau fictif. Édité le {{ date_edition }}, HydroSIG Open {{ version }}.</p>
+</header>
+<main>
+{% block contenu %}{% endblock %}
+</main>
+<footer>Réseau entièrement fictif sur fond de données ouvertes (IGN, cadastre Etalab). Lambert 93, NGF-IGN69.</footer>
+</body>
+</html>

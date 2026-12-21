@@ -41,8 +41,11 @@ def charger_reseau(conn: psycopg.Connection, reseau: Reseau) -> dict[str, int]:
     n, c, b, i = reseau.noeuds, reseau.canalisations, reseau.branchements, reseau.interventions
     with conn.cursor() as cur:
         cur.execute(
+            # Une nouvelle base repart sans import ni contrôle : les lots déjà intégrés
+            # doivent pouvoir l'être à nouveau, et les anomalies visent les anciens objets.
             "TRUNCATE reseau.intervention, reseau.ouvrage, reseau.regard, reseau.branchement, "
-            "reseau.canalisation, reseau.noeud RESTART IDENTITY CASCADE"
+            "reseau.canalisation, reseau.noeud, terrain.lot_import, controle.execution "
+            "RESTART IDENTITY CASCADE"
         )
         cur.executemany(
             """

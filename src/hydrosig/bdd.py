@@ -25,7 +25,10 @@ def connexion(parametres: ParametresBdd | None = None) -> Iterator[psycopg.Conne
     """Ouvre une connexion ; valide la transaction en sortie, l'annule en cas d'erreur."""
     parametres = parametres or charger_parametres_bdd()
     try:
-        conn = psycopg.connect(parametres.dsn, connect_timeout=5)
+        # Heure légale française pour les dates d'import et de contrôle des rapports.
+        conn = psycopg.connect(
+            parametres.dsn, connect_timeout=5, options="-c timezone=Europe/Paris"
+        )
     except psycopg.OperationalError as erreur:
         raise RuntimeError(
             f"Base PostGIS injoignable sur {parametres.hote}:{parametres.port}. "

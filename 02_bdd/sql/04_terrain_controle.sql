@@ -35,6 +35,10 @@ CREATE TABLE terrain.releve (
     date_leve date,
     id_noeud bigint REFERENCES reseau.noeud ON DELETE SET NULL,
     distance_appariement_m numeric(7, 3),
+    methode_appariement text CHECK (methode_appariement IN ('CODE', 'PROXIMITE')),
+    ecart_xy_m numeric(7, 3),
+    ecart_z_tn_m numeric(7, 3),
+    ecart_radier_m numeric(7, 3),
     statut text NOT NULL DEFAULT 'NON_APPARIE'
         CHECK (statut IN ('APPARIE', 'NON_APPARIE', 'REJETE')),
     motif text,
@@ -53,6 +57,10 @@ COMMENT ON COLUMN terrain.releve.precision_z_m IS 'Précision altimétrique anno
 COMMENT ON COLUMN terrain.releve.date_leve IS 'Date du levé';
 COMMENT ON COLUMN terrain.releve.id_noeud IS 'Nœud du patrimoine apparié';
 COMMENT ON COLUMN terrain.releve.distance_appariement_m IS 'Distance entre le point levé et le nœud apparié (m)';
+COMMENT ON COLUMN terrain.releve.methode_appariement IS 'CODE (numéro de regard noté) ou PROXIMITE (regard le plus proche sans ambiguïté)';
+COMMENT ON COLUMN terrain.releve.ecart_xy_m IS 'Écart planimétrique entre la position en base avant intégration et le levé (m)';
+COMMENT ON COLUMN terrain.releve.ecart_z_tn_m IS 'Cote tampon levée moins cote terrain en base avant intégration (m)';
+COMMENT ON COLUMN terrain.releve.ecart_radier_m IS 'Cote radier levée moins cote radier en base avant intégration (m)';
 COMMENT ON COLUMN terrain.releve.statut IS 'APPARIE, NON_APPARIE ou REJETE';
 COMMENT ON COLUMN terrain.releve.motif IS 'Motif du rejet ou du non-appariement';
 COMMENT ON COLUMN terrain.releve.geom IS 'Position levée, Lambert 93';
@@ -63,6 +71,10 @@ CREATE TABLE terrain.objet_recolement (
     calque text NOT NULL,
     type_entite text NOT NULL,
     attributs jsonb NOT NULL DEFAULT '{}'::jsonb,
+    code_objet text,
+    statut text NOT NULL DEFAULT 'LU'
+        CHECK (statut IN ('LU', 'INTEGRE', 'EXISTANT', 'REJETE')),
+    motif text,
     geom geometry(Geometry, 2154) NOT NULL
 );
 COMMENT ON TABLE terrain.objet_recolement IS 'Entité lue dans un plan de récolement DXF';
@@ -70,6 +82,9 @@ COMMENT ON COLUMN terrain.objet_recolement.id_lot IS 'Lot d''import d''origine';
 COMMENT ON COLUMN terrain.objet_recolement.calque IS 'Calque DXF';
 COMMENT ON COLUMN terrain.objet_recolement.type_entite IS 'Type d''entité DXF (INSERT, LWPOLYLINE, ...)';
 COMMENT ON COLUMN terrain.objet_recolement.attributs IS 'Attributs de bloc (ATTRIB) et données étendues';
+COMMENT ON COLUMN terrain.objet_recolement.code_objet IS 'Code de l''objet du patrimoine créé ou rapproché';
+COMMENT ON COLUMN terrain.objet_recolement.statut IS 'LU, INTEGRE (objet créé), EXISTANT (objet déjà en base) ou REJETE';
+COMMENT ON COLUMN terrain.objet_recolement.motif IS 'Motif du rejet ou écart constaté avec la base';
 COMMENT ON COLUMN terrain.objet_recolement.geom IS 'Géométrie, Lambert 93';
 
 CREATE TABLE terrain.plan_scanne (

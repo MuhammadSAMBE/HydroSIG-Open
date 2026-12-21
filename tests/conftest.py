@@ -14,6 +14,11 @@ import pytest
 
 from hydrosig.bdd import initialiser_modele
 from hydrosig.config import ParametresBdd, charger_parametres_bdd
+from hydrosig.donnees.configuration import charger_configuration
+from hydrosig.donnees.degradation import Degradeur
+from hydrosig.donnees.generateur import Generateur
+from hydrosig.donnees.sources import charger_secteur
+from hydrosig.donnees.terrain import ecrire_plan_scanne, ecrire_recolements, ecrire_releves
 
 
 def _parametres_ou_ignorer() -> ParametresBdd:
@@ -60,3 +65,36 @@ def conn_test(parametres_test):
     yield conn
     conn.rollback()
     conn.close()
+
+
+# Jeu de données fictif, généré une fois par session (environ une seconde).
+
+
+@pytest.fixture(scope="session")
+def config():
+    return charger_configuration()
+
+
+@pytest.fixture(scope="session")
+def donnees():
+    return charger_secteur("fige")
+
+
+@pytest.fixture(scope="session")
+def verite(config, donnees):
+    return Generateur(config, donnees).generer()
+
+
+@pytest.fixture(scope="session")
+def resultat(config, verite):
+    return Degradeur(verite, config.graine).executer()
+
+
+@pytest.fixture(scope="session")
+def livrables(tmp_path_factory, config, donnees, verite, resultat):
+    """Livrables terrain écrits dans un dossier temporaire, comme dans sorties/terrain_recu."""
+    dossier = tmp_path_factory.mktemp("terrain_recu")
+    ecrire_releves(verite, resultat, dossier, config.graine)
+    ecrire_recolements(verite, resultat, dossier)
+    ecrire_plan_scanne(verite, donnees, dossier, config.graine)
+    return dossier
