@@ -22,3 +22,8 @@ sorties/
 .DS_Store
 .vscode/
 .idea/
+
+# Fichiers de session R (RStudio)
+.Rhistory
+.RData
+.Rproj.user/

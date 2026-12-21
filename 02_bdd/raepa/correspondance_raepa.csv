@@ -1,0 +1,158 @@
+table_raepa;champ_raepa;source_interne;regle
+RAEPA_CANALAEP_L;IDCANA;canalisation.code / branchement.code;Identifiant métier
+RAEPA_CANALAEP_L;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_CANALAEP_L;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_CANALAEP_L;ENSERVICE;en_service;vrai vers O, faux vers N
+RAEPA_CANALAEP_L;BRANCHEMNT;table source;N pour reseau.canalisation, O pour reseau.branchement
+RAEPA_CANALAEP_L;MATERIAU;materiau;ref.materiau.code_raepa
+RAEPA_CANALAEP_L;DIAMETRE;diametre_mm;Sans conversion
+RAEPA_CANALAEP_L;ANFINPOSE;annee_pose;Année sur 4 caractères
+RAEPA_CANALAEP_L;MODECIRC;mode_circulation;"ref.mode_circulation.code_raepa ; branchements AEP 02, ASS 01"
+RAEPA_CANALAEP_L;CONTCANAEP;type_reseau;ref.type_reseau.code_raepa_categorie (02 eau potable)
+RAEPA_CANALAEP_L;FONCCANAEP;fonction;ref.fonction_canalisation.code_raepa
+RAEPA_CANALAEP_L;IDNINI;id_noeud_amont;"Code du nœud amont ; vide pour un branchement"
+RAEPA_CANALAEP_L;IDNTERM;id_noeud_aval;"Code du nœud aval ; vide pour un branchement"
+RAEPA_CANALAEP_L;IDCANPPALE;branchement.id_canalisation;Code de la conduite principale (branchements)
+RAEPA_CANALAEP_L;PROFGEN;profondeur_moy_m;Sans conversion
+RAEPA_CANALAEP_L;ANDEBPOSE;annee_pose;Même valeur que ANFINPOSE (année connue, pas de période)
+RAEPA_CANALAEP_L;LONGCANA;longueur_m;Arrondi au mètre
+RAEPA_CANALAEP_L;NBRANCHE;count(reseau.branchement);Nombre de branchements piqués sur la conduite
+RAEPA_CANALAEP_L;QUALGLOCXY;classe_precision_xy;A, B, C vers 01, 02, 03 (ref.classe_precision.code_raepa)
+RAEPA_CANALAEP_L;QUALGLOCZ;classe_precision_z;"A, B, C vers 01, 02, 03 ; 03 pour les branchements"
+RAEPA_CANALAEP_L;DATEMAJ;date_maj;Date seule, format AAAA-MM-JJ
+RAEPA_CANALAEP_L;SOURMAJ;raepa.parametre[sourmaj];Valeur fixe
+RAEPA_CANALAEP_L;QUALANNEE;qualite_annee;"ref.qualite_annee.code_raepa ; 00 pour les branchements"
+RAEPA_CANALAEP_L;DATEGEOLOC;date_leve;Format AAAA-MM-JJ
+RAEPA_CANALAEP_L;SOURGEOLOC;source;Libellé de ref.source_donnee
+RAEPA_CANALAEP_L;SOURATTRIB;raepa.parametre[sourattrib];Valeur fixe
+RAEPA_CANALASS_L;IDCANA;canalisation.code / branchement.code;Identifiant métier
+RAEPA_CANALASS_L;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_CANALASS_L;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_CANALASS_L;ENSERVICE;en_service;vrai vers O, faux vers N
+RAEPA_CANALASS_L;BRANCHEMNT;table source;N pour reseau.canalisation, O pour reseau.branchement
+RAEPA_CANALASS_L;TYPRESEAU;type_reseau;EP 01, EU 02, UNI 03
+RAEPA_CANALASS_L;MATERIAU;materiau;ref.materiau.code_raepa
+RAEPA_CANALASS_L;DIAMETRE;diametre_mm;Sans conversion
+RAEPA_CANALASS_L;ANFINPOSE;annee_pose;Année sur 4 caractères
+RAEPA_CANALASS_L;MODECIRC;mode_circulation;"ref.mode_circulation.code_raepa ; branchements AEP 02, ASS 01"
+RAEPA_CANALASS_L;CONTCANASS;type_reseau;ref.type_reseau.code_raepa_categorie
+RAEPA_CANALASS_L;FONCCANASS;fonction;ref.fonction_canalisation.code_raepa
+RAEPA_CANALASS_L;IDNINI;id_noeud_amont;"Code du nœud amont ; vide pour un branchement"
+RAEPA_CANALASS_L;IDNTERM;id_noeud_aval;"Code du nœud aval ; vide pour un branchement"
+RAEPA_CANALASS_L;IDCANPPALE;branchement.id_canalisation;Code de la conduite principale (branchements)
+RAEPA_CANALASS_L;ZAMONT;fe_amont;Fil d'eau amont, NGF-IGN69
+RAEPA_CANALASS_L;ZAVAL;fe_aval;Fil d'eau aval, NGF-IGN69
+RAEPA_CANALASS_L;SENSECOUL;sens de numérisation;Toujours 1 : les tronçons sont numérisés de l'amont vers l'aval
+RAEPA_CANALASS_L;ANDEBPOSE;annee_pose;Même valeur que ANFINPOSE (année connue, pas de période)
+RAEPA_CANALASS_L;LONGCANA;longueur_m;Arrondi au mètre
+RAEPA_CANALASS_L;NBRANCHE;count(reseau.branchement);Nombre de branchements piqués sur la conduite
+RAEPA_CANALASS_L;QUALGLOCXY;classe_precision_xy;A, B, C vers 01, 02, 03 (ref.classe_precision.code_raepa)
+RAEPA_CANALASS_L;QUALGLOCZ;classe_precision_z;"A, B, C vers 01, 02, 03 ; 03 pour les branchements"
+RAEPA_CANALASS_L;DATEMAJ;date_maj;Date seule, format AAAA-MM-JJ
+RAEPA_CANALASS_L;SOURMAJ;raepa.parametre[sourmaj];Valeur fixe
+RAEPA_CANALASS_L;QUALANNEE;qualite_annee;"ref.qualite_annee.code_raepa ; 00 pour les branchements"
+RAEPA_CANALASS_L;DATEGEOLOC;date_leve;Format AAAA-MM-JJ
+RAEPA_CANALASS_L;SOURGEOLOC;source;Libellé de ref.source_donnee
+RAEPA_CANALASS_L;SOURATTRIB;raepa.parametre[sourattrib];Valeur fixe
+RAEPA_APPARAEP_P;IDAPPAREIL;noeud.code;Identifiant métier
+RAEPA_APPARAEP_P;X;ST_X(geom);Arrondi au millimètre, Lambert 93
+RAEPA_APPARAEP_P;Y;ST_Y(geom);Arrondi au millimètre, Lambert 93
+RAEPA_APPARAEP_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_APPARAEP_P;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_APPARAEP_P;FNAPPAEP;ouvrage.type_ouvrage;ref.type_ouvrage.code_raepa (vanne 03, vidange 04, poteau 06, compteur 07)
+RAEPA_APPARAEP_P;ANFINPOSE;annee_pose;Année sur 4 caractères
+RAEPA_APPARAEP_P;DIAMETRE;ouvrage.diametre_mm;Sans conversion
+RAEPA_APPARAEP_P;IDCANAMONT;canalisations dont le nœud aval est l'appareillage;Codes séparés par des virgules
+RAEPA_APPARAEP_P;IDCANAVAL;canalisations dont le nœud amont est l'appareillage;Codes séparés par des virgules
+RAEPA_APPARAEP_P;IDCANPPALE;ouvrage.id_branchement;Code du branchement (compteurs)
+RAEPA_APPARAEP_P;IDOUVRAGE;non géré;Vide
+RAEPA_APPARAEP_P;Z;noeud.z_tn;Altitude du point levé, NGF-IGN69
+RAEPA_APPARAEP_P;ANDEBPOSE;annee_pose;Même valeur que ANFINPOSE (année connue, pas de période)
+RAEPA_APPARAEP_P;QUALGLOCXY;classe_precision_xy;A, B, C vers 01, 02, 03 (ref.classe_precision.code_raepa)
+RAEPA_APPARAEP_P;QUALGLOCZ;classe_precision_z;"A, B, C vers 01, 02, 03 ; 03 pour les branchements"
+RAEPA_APPARAEP_P;DATEMAJ;date_maj;Date seule, format AAAA-MM-JJ
+RAEPA_APPARAEP_P;SOURMAJ;raepa.parametre[sourmaj];Valeur fixe
+RAEPA_APPARAEP_P;QUALANNEE;qualite_annee;"ref.qualite_annee.code_raepa ; 00 pour les branchements"
+RAEPA_APPARAEP_P;DATEGEOLOC;date_leve;Format AAAA-MM-JJ
+RAEPA_APPARAEP_P;SOURGEOLOC;source;Libellé de ref.source_donnee
+RAEPA_APPARAEP_P;SOURATTRIB;raepa.parametre[sourattrib];Valeur fixe
+RAEPA_OUVRAEP_P;IDOUVRAGE;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;X;ST_X(geom);Arrondi au millimètre, Lambert 93
+RAEPA_OUVRAEP_P;Y;ST_Y(geom);Arrondi au millimètre, Lambert 93
+RAEPA_OUVRAEP_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_OUVRAEP_P;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_OUVRAEP_P;FNOUVAEP;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;ANFINPOSE;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;IDCANAMONT;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;IDCANAVAL;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;IDCANPPALE;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;Z;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;ANDEBPOSE;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;QUALGLOCXY;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;QUALGLOCZ;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;DATEMAJ;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;SOURMAJ;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;QUALANNEE;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;DATEGEOLOC;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;SOURGEOLOC;non géré;Table livrée vide
+RAEPA_OUVRAEP_P;SOURATTRIB;non géré;Table livrée vide
+RAEPA_APPARASS_P;IDAPPAREIL;non géré;Table livrée vide
+RAEPA_APPARASS_P;X;ST_X(geom);Arrondi au millimètre, Lambert 93
+RAEPA_APPARASS_P;Y;ST_Y(geom);Arrondi au millimètre, Lambert 93
+RAEPA_APPARASS_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_APPARASS_P;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_APPARASS_P;TYPRESEAU;non géré;Table livrée vide
+RAEPA_APPARASS_P;FNAPPASS;non géré;Table livrée vide
+RAEPA_APPARASS_P;ANFINPOSE;non géré;Table livrée vide
+RAEPA_APPARASS_P;DIAMETRE;non géré;Table livrée vide
+RAEPA_APPARASS_P;IDCANAMONT;non géré;Table livrée vide
+RAEPA_APPARASS_P;IDCANAVAL;non géré;Table livrée vide
+RAEPA_APPARASS_P;IDCANPPALE;non géré;Table livrée vide
+RAEPA_APPARASS_P;IDOUVRAGE;non géré;Table livrée vide
+RAEPA_APPARASS_P;Z;non géré;Table livrée vide
+RAEPA_APPARASS_P;ANDEBPOSE;non géré;Table livrée vide
+RAEPA_APPARASS_P;QUALGLOCXY;non géré;Table livrée vide
+RAEPA_APPARASS_P;QUALGLOCZ;non géré;Table livrée vide
+RAEPA_APPARASS_P;DATEMAJ;non géré;Table livrée vide
+RAEPA_APPARASS_P;SOURMAJ;non géré;Table livrée vide
+RAEPA_APPARASS_P;QUALANNEE;non géré;Table livrée vide
+RAEPA_APPARASS_P;DATEGEOLOC;non géré;Table livrée vide
+RAEPA_APPARASS_P;SOURGEOLOC;non géré;Table livrée vide
+RAEPA_APPARASS_P;SOURATTRIB;non géré;Table livrée vide
+RAEPA_OUVRASS_P;IDOUVRAGE;noeud.code;Identifiant métier
+RAEPA_OUVRASS_P;X;ST_X(geom);Arrondi au millimètre, Lambert 93
+RAEPA_OUVRASS_P;Y;ST_Y(geom);Arrondi au millimètre, Lambert 93
+RAEPA_OUVRASS_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe de l'export
+RAEPA_OUVRASS_P;GEXPLOIT;raepa.parametre[gexploit];Valeur fixe de l'export
+RAEPA_OUVRASS_P;TYPRESEAU;noeud.type_reseau;EP 01, EU 02, UNI 03
+RAEPA_OUVRASS_P;FNOUVASS;noeud.nature / ouvrage.type_ouvrage;Regard 06, poste 01, déversoir 04, rejet 05
+RAEPA_OUVRASS_P;ANFINPOSE;annee_pose;Année sur 4 caractères
+RAEPA_OUVRASS_P;IDCANAMONT;canalisations dont le nœud aval est l'ouvrage;Codes séparés par des virgules
+RAEPA_OUVRASS_P;IDCANAVAL;canalisations dont le nœud amont est l'ouvrage;Codes séparés par des virgules
+RAEPA_OUVRASS_P;IDCANPPALE;non géré;Vide
+RAEPA_OUVRASS_P;Z;noeud.z_tn;"Altitude du tampon ; le radier est porté par ZAMONT et ZAVAL des canalisations"
+RAEPA_OUVRASS_P;ANDEBPOSE;annee_pose;Même valeur que ANFINPOSE (année connue, pas de période)
+RAEPA_OUVRASS_P;QUALGLOCXY;classe_precision_xy;A, B, C vers 01, 02, 03 (ref.classe_precision.code_raepa)
+RAEPA_OUVRASS_P;QUALGLOCZ;classe_precision_z;"A, B, C vers 01, 02, 03 ; 03 pour les branchements"
+RAEPA_OUVRASS_P;DATEMAJ;date_maj;Date seule, format AAAA-MM-JJ
+RAEPA_OUVRASS_P;SOURMAJ;raepa.parametre[sourmaj];Valeur fixe
+RAEPA_OUVRASS_P;QUALANNEE;qualite_annee;"ref.qualite_annee.code_raepa ; 00 pour les branchements"
+RAEPA_OUVRASS_P;DATEGEOLOC;date_leve;Format AAAA-MM-JJ
+RAEPA_OUVRASS_P;SOURGEOLOC;source;Libellé de ref.source_donnee
+RAEPA_OUVRASS_P;SOURATTRIB;raepa.parametre[sourattrib];Valeur fixe
+RAEPA_REPARAEP_P;IDREPAR;intervention.code;Interventions de type REPARATION uniquement
+RAEPA_REPARAEP_P;X;intervention.geom, sinon support;Point de l'intervention ou milieu du support
+RAEPA_REPARAEP_P;Y;intervention.geom, sinon support;Point de l'intervention ou milieu du support
+RAEPA_REPARAEP_P;SUPPREPARE;support de l'intervention;Canalisation ou branchement 01, appareillage 02, ouvrage 03
+RAEPA_REPARAEP_P;DEFREPAREE;intervention.defaillance;ref.defaillance.code_raepa, 00 si vide
+RAEPA_REPARAEP_P;IDSUPREPAR;code du support;Code de la canalisation, du nœud ou du branchement
+RAEPA_REPARAEP_P;DATEREPAR;intervention.date_intervention;Format AAAA-MM-JJ
+RAEPA_REPARAEP_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe
+RAEPA_REPARASS_P;IDREPAR;intervention.code;Interventions de type REPARATION uniquement
+RAEPA_REPARASS_P;X;intervention.geom, sinon support;Point de l'intervention ou milieu du support
+RAEPA_REPARASS_P;Y;intervention.geom, sinon support;Point de l'intervention ou milieu du support
+RAEPA_REPARASS_P;SUPPREPARE;support de l'intervention;Canalisation ou branchement 01, appareillage 02, ouvrage 03
+RAEPA_REPARASS_P;DEFREPAREE;intervention.defaillance;ref.defaillance.code_raepa, 00 si vide
+RAEPA_REPARASS_P;IDSUPREPAR;code du support;Code de la canalisation, du nœud ou du branchement
+RAEPA_REPARASS_P;DATEREPAR;intervention.date_intervention;Format AAAA-MM-JJ
+RAEPA_REPARASS_P;MOUVRAGE;raepa.parametre[mouvrage];Valeur fixe

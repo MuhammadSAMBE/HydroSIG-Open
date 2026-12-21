@@ -1,0 +1,18 @@
+# Sources
+
+Références consultées pour le projet. Les dates sont celles de la consultation.
+
+## Réglementation et standards
+
+- **Géostandard RAEPA v1.1**, COVADIS, version du 19 janvier 2017. Structure des huit tables, noms des champs et listes de valeurs `VAL_RAEPA_*`.
+  https://cnig.gouv.fr/IMG/pdf/covadis_standard_raepa_v1-1_cle2a51c9.pdf (consulté le 21/12/2026). Une version 1.2 est en préparation à la commission des standards du CNIG (compte rendu du 5 décembre 2024) ; elle n'était pas publiée à la date de consultation.
+- **Arrêté du 15 février 2012** modifié, pris en application du chapitre IV du titre V du livre V du code de l'environnement, article 1er : classes de précision cartographique. Classe A : incertitude maximale de localisation inférieure ou égale à 40 cm pour un ouvrage rigide, 50 cm pour un ouvrage flexible. Classe B : supérieure à la classe A et inférieure ou égale à 1,5 m. Classe C : supérieure à 1,5 m ou absence de données de localisation.
+  https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000037714947 (consulté le 21/12/2026).
+- **ISO 19157**, qualité des données géographiques : éléments de qualité utilisés pour classer les contrôles (cohérence logique, exactitude de position, complétude, exactitude thématique).
+
+## Données ouvertes
+
+- **BD TOPO** (IGN), service WFS de la Géoplateforme : `https://data.geopf.fr/wfs/ows`, couches `BDTOPO_V3:commune`, `BDTOPO_V3:troncon_de_route`, `BDTOPO_V3:batiment`, `BDTOPO_V3:troncon_hydrographique`. Licence Ouverte Etalab 2.0.
+- **RGE ALTI 1 m** (IGN), service WMS raster de la Géoplateforme : `https://data.geopf.fr/wms-r/wms`, couche `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, format `image/x-bil;bits=32`. Altitudes NGF-IGN69. Licence Ouverte Etalab 2.0.
+- **Cadastre Etalab** (DGFiP, Etalab) : `https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes/35/35278/`. Licence Ouverte Etalab 2.0.
+- **OpenStreetMap** (repli pour la voirie et le bâti) : API Overpass. Licence ODbL.

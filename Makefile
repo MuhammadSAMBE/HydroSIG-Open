@@ -6,7 +6,7 @@ UV := uv run
 
 .DEFAULT_GOAL := aide
 .PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
-	lint formater tests tout nettoyer
+	bdd-init dictionnaire diagrammes raepa lint formater tests tout nettoyer
 
 aide: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -38,6 +38,18 @@ pgadmin: .env ## Lance pgAdmin (http://localhost:5050 par défaut)
 verifier-bdd: ## Vérifie la connexion à PostGIS
 	$(UV) hydrosig verifier-bdd
 
+bdd-init: ## Recrée les schémas et le modèle de données (02_bdd/sql)
+	$(UV) hydrosig bdd-init
+
+dictionnaire: ## Régénère 02_bdd/dictionnaire_donnees.md depuis la base
+	$(UV) hydrosig dictionnaire
+
+diagrammes: ## Rend le diagramme de cas d'utilisation (PlantUML sous Docker)
+	docker run --rm -v "$(CURDIR)/02_bdd:/data" plantuml/plantuml:latest -tsvg /data/cas_utilisation.puml
+
+raepa: ## Exporte le patrimoine au format RAEPA v1.1 (GeoPackage et Shapefile)
+	$(UV) hydrosig export-raepa
+
 lint: ## Analyse statique et contrôle du formatage (ruff)
 	$(UV) ruff check .
 	$(UV) ruff format --check .
@@ -49,7 +61,7 @@ formater: ## Formate le code Python (ruff)
 tests: ## Lance les tests (pytest)
 	$(UV) pytest
 
-tout: installer bdd-demarrer verifier-bdd lint tests ## Chaîne complète (enrichie à chaque étape)
+tout: installer bdd-demarrer bdd-init lint tests ## Chaîne complète
 
 nettoyer: ## Supprime les sorties générées et les caches
 	rm -rf sorties .pytest_cache .ruff_cache

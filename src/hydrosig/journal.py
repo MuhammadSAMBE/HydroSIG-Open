@@ -19,12 +19,20 @@ def configurer_journal(nom_traitement: str, dossier: Path | None = None) -> Path
     fichier = dossier / f"{nom_traitement}_{horodatage}.log"
 
     racine = logging.getLogger()
-    racine.setLevel(logging.INFO)
+    racine.setLevel(logging.DEBUG)
     for gestionnaire in list(racine.handlers):
         racine.removeHandler(gestionnaire)
 
     formateur = logging.Formatter(FORMAT, datefmt="%Y-%m-%d %H:%M:%S")
-    for gestionnaire in (logging.StreamHandler(), logging.FileHandler(fichier, encoding="utf-8")):
+    console = logging.StreamHandler()
+    console.setLevel(logging.INFO)
+    # Le fichier garde aussi le niveau DEBUG (traces d'erreur complètes).
+    fichier_journal = logging.FileHandler(fichier, encoding="utf-8")
+    fichier_journal.setLevel(logging.DEBUG)
+    for gestionnaire in (console, fichier_journal):
         gestionnaire.setFormatter(formateur)
         racine.addHandler(gestionnaire)
+    # Les bibliothèques tierces restent au niveau WARNING pour ne pas noyer le journal.
+    for bavard in ("fiona", "pyogrio", "rasterio", "matplotlib", "PIL", "urllib3"):
+        logging.getLogger(bavard).setLevel(logging.WARNING)
     return fichier
