@@ -36,7 +36,8 @@ COMMENT ON FUNCTION controle.fr(numeric, integer) IS 'Nombre arrondi avec une vi
 CREATE VIEW controle.v_anomalie AS
 SELECT a.id_anomalie, a.id_execution, a.code_regle, r.famille, r.libelle, r.gravite,
        r.element_iso19157, a.table_objet, a.id_objet, a.code_objet, a.code_lie, a.message, a.valeur,
-       a.statut, a.date_detection, a.geom
+       a.statut, a.date_detection, a.verification_terrain, a.commentaire_terrain,
+       a.date_verification, a.geom
 FROM controle.anomalie a
 JOIN controle.regle r ON r.code = a.code_regle;
 COMMENT ON VIEW controle.v_anomalie IS 'Anomalies avec le libellé, la famille et la gravité de leur règle (couche QGIS)';

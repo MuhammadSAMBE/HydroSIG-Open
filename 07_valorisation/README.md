@@ -28,7 +28,7 @@ La carte web et le tableau de bord sont écrits dans `docs/`, le dossier publié
 
 Les couleurs suivent le code des réseaux enterrés de la norme NF P 98-332 : bleu pour l'eau potable, marron pour l'assainissement et le pluvial. Les trois réseaux d'assainissement partagent le marron. Le type de trait les distingue : continu pour les eaux usées, tiret-point pour l'unitaire, tirets pour les eaux pluviales. Un plan photocopié en noir et blanc reste ainsi lisible.
 
-La charte est définie une seule fois (`charte.py`). Elle est reprise par l'atlas, les fiches, les profils, le DXF, la carte web et le futur projet QField. L'épaisseur des canalisations dépend du diamètre sur tous les supports.
+La charte est définie une seule fois (`charte.py`). Elle est reprise par l'atlas, les fiches, les profils, le DXF, la carte web et le projet QField (étape 6). L'épaisseur des canalisations dépend du diamètre sur tous les supports.
 
 ## Atlas (PyQGIS)
 

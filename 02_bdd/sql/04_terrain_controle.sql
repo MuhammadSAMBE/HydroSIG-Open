@@ -4,7 +4,7 @@
 
 CREATE TABLE terrain.lot_import (
     id_lot bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    type_fichier text NOT NULL CHECK (type_fichier IN ('CSV', 'DXF', 'RASTER')),
+    type_fichier text NOT NULL CHECK (type_fichier IN ('CSV', 'DXF', 'RASTER', 'GPKG')),
     nom_fichier text NOT NULL,
     empreinte_sha256 text NOT NULL UNIQUE CHECK (length(empreinte_sha256) = 64),
     date_import timestamptz NOT NULL DEFAULT now(),
@@ -13,7 +13,7 @@ CREATE TABLE terrain.lot_import (
     nb_rejetes integer NOT NULL DEFAULT 0
 );
 COMMENT ON TABLE terrain.lot_import IS 'Fichier reçu et intégré ; l''empreinte empêche d''intégrer deux fois le même fichier';
-COMMENT ON COLUMN terrain.lot_import.type_fichier IS 'CSV (relevés), DXF (récolement) ou RASTER (plan scanné)';
+COMMENT ON COLUMN terrain.lot_import.type_fichier IS 'CSV (relevés), DXF (récolement), RASTER (plan scanné) ou GPKG (saisies QField)';
 COMMENT ON COLUMN terrain.lot_import.nom_fichier IS 'Nom du fichier reçu';
 COMMENT ON COLUMN terrain.lot_import.empreinte_sha256 IS 'Empreinte SHA-256 du contenu';
 COMMENT ON COLUMN terrain.lot_import.date_import IS 'Date d''intégration';
@@ -154,7 +154,12 @@ CREATE TABLE controle.anomalie (
     valeur numeric,
     statut text NOT NULL DEFAULT 'A_TRAITER' REFERENCES ref.statut_anomalie,
     date_detection timestamptz NOT NULL DEFAULT now(),
-    geom geometry(Point, 2154)
+    verification_terrain text CHECK (verification_terrain IN ('CONFIRMEE', 'INFIRMEE', 'NON_VERIFIABLE')),
+    commentaire_terrain text,
+    date_verification timestamptz,
+    geom geometry(Point, 2154),
+    CONSTRAINT anomalie_infirmee_justifiee
+        CHECK (verification_terrain IS DISTINCT FROM 'INFIRMEE' OR commentaire_terrain IS NOT NULL)
 );
 COMMENT ON TABLE controle.anomalie IS 'Anomalie détectée, localisée par un point pour la couche QGIS';
 COMMENT ON COLUMN controle.anomalie.id_execution IS 'Passage qui a détecté l''anomalie';
@@ -167,6 +172,9 @@ COMMENT ON COLUMN controle.anomalie.message IS 'Description lisible de l''anomal
 COMMENT ON COLUMN controle.anomalie.valeur IS 'Valeur mesurée (écart, pente, distance)';
 COMMENT ON COLUMN controle.anomalie.statut IS 'Suivi du traitement';
 COMMENT ON COLUMN controle.anomalie.date_detection IS 'Horodatage de détection';
+COMMENT ON COLUMN controle.anomalie.verification_terrain IS 'Constat de l''agent sur place (projet QField) : CONFIRMEE, INFIRMEE ou NON_VERIFIABLE';
+COMMENT ON COLUMN controle.anomalie.commentaire_terrain IS 'Justification de l''agent, obligatoire si l''anomalie est infirmée';
+COMMENT ON COLUMN controle.anomalie.date_verification IS 'Date de la vérification sur le terrain';
 COMMENT ON COLUMN controle.anomalie.geom IS 'Localisation de l''anomalie';
 
 CREATE TABLE controle.correction (

@@ -98,6 +98,22 @@ def _valoriser(args: argparse.Namespace) -> None:
     valoriser(avec_atlas=not args.sans_atlas)
 
 
+def _projet_terrain(_: argparse.Namespace) -> None:
+    from hydrosig.qfield.chaine import preparer_projet
+
+    preparer_projet()
+
+
+def _importer_terrain(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from hydrosig.bdd import connexion
+    from hydrosig.qfield.importation import importer_saisies
+
+    with connexion() as conn:
+        importer_saisies(conn, Path(args.fichier))
+
+
 Commande = tuple[str, Callable[[argparse.Namespace], None], list[tuple[str, dict]]]
 
 COMMANDES: dict[str, Commande] = {
@@ -146,6 +162,16 @@ COMMANDES: dict[str, Commande] = {
         "produit atlas, fiches, profils en long, DXF, carte web et tableau de bord",
         _valoriser,
         [("--sans-atlas", {"action": "store_true", "help": "ne pas lancer QGIS pour l'atlas"})],
+    ),
+    "projet-terrain": (
+        "prépare le projet QField (formulaires de visite et de vérification)",
+        _projet_terrain,
+        [],
+    ),
+    "importer-terrain": (
+        "intègre en base les saisies QField rapportées du terrain",
+        _importer_terrain,
+        [("fichier", {"help": "saisies.gpkg rapporté de la tablette"})],
     ),
 }
 

@@ -201,7 +201,8 @@ INSERT INTO ref.type_intervention VALUES
     ('CURAGE', 'Curage'),
     ('ITV', 'Inspection télévisée'),
     ('LEVE_TOPO', 'Levé topographique'),
-    ('RENOUVELLEMENT', 'Renouvellement');
+    ('RENOUVELLEMENT', 'Renouvellement'),
+    ('VISITE', 'Visite de regard');
 
 CREATE TABLE ref.defaillance (
     code text PRIMARY KEY,

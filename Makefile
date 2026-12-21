@@ -7,7 +7,7 @@ UV := uv run
 .DEFAULT_GOAL := aide
 .PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
 	bdd-init dictionnaire diagrammes telecharger figer-extrait donnees integration controles \
-	raepa valorisation lint formater tests tout nettoyer
+	raepa valorisation terrain importer-terrain lint formater tests tout nettoyer
 
 aide: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -69,6 +69,13 @@ raepa: ## Exporte le patrimoine au format RAEPA v1.1 (GeoPackage et Shapefile)
 valorisation: ## Atlas PDF (PyQGIS), fiches, profils en long, DXF, carte web et tableau de bord
 	$(UV) hydrosig valoriser
 
+terrain: ## Projet QField (formulaires, listes de valeurs, contraintes) et son archive zip
+	$(UV) hydrosig projet-terrain
+
+SAISIES ?= sorties/terrain_qfield/saisies.gpkg
+importer-terrain: ## Intègre les saisies QField rapportées (SAISIES=chemin/saisies.gpkg)
+	$(UV) hydrosig importer-terrain $(SAISIES)
+
 lint: ## Analyse statique et contrôle du formatage (ruff)
 	$(UV) ruff check .
 	$(UV) ruff format --check .
@@ -80,7 +87,7 @@ formater: ## Formate le code Python (ruff)
 tests: ## Lance les tests (pytest)
 	$(UV) pytest
 
-tout: installer bdd-demarrer bdd-init donnees integration controles raepa valorisation lint tests ## Chaîne complète
+tout: installer bdd-demarrer bdd-init donnees integration controles raepa valorisation terrain lint tests ## Chaîne complète
 
 nettoyer: ## Supprime les sorties générées et les caches
 	rm -rf sorties .pytest_cache .ruff_cache

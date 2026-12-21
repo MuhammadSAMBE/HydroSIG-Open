@@ -109,7 +109,7 @@ def lire_patrimoine(conn: psycopg.Connection) -> Patrimoine:
     anomalies = lire_gdf(
         conn,
         """
-        SELECT code_regle, libelle, famille, gravite, element_iso19157, table_objet,
+        SELECT id_anomalie, code_regle, libelle, famille, gravite, element_iso19157, table_objet,
                code_objet, code_lie, message, valeur, ST_AsBinary(geom) AS geom
         FROM controle.v_anomalie
         WHERE id_execution = %s AND statut = 'A_TRAITER'

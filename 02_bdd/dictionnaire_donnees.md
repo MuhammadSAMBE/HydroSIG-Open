@@ -267,7 +267,7 @@ Fichier reçu et intégré ; l'empreinte empêche d'intégrer deux fois le même
 | Champ | Type | Obl. | Réf. | Description |
 |---|---|---|---|---|
 | id_lot | bigint | oui |  |  |
-| type_fichier | text | oui |  | CSV (relevés), DXF (récolement) ou RASTER (plan scanné) |
+| type_fichier | text | oui |  | CSV (relevés), DXF (récolement), RASTER (plan scanné) ou GPKG (saisies QField) |
 | nom_fichier | text | oui |  | Nom du fichier reçu |
 | empreinte_sha256 | text | oui |  | Empreinte SHA-256 du contenu |
 | date_import | timestamp with time zone | oui |  | Date d'intégration |
@@ -355,6 +355,9 @@ Anomalie détectée, localisée par un point pour la couche QGIS
 | valeur | numeric |  |  | Valeur mesurée (écart, pente, distance) |
 | statut | text | oui | ref.statut_anomalie | Suivi du traitement |
 | date_detection | timestamp with time zone | oui |  | Horodatage de détection |
+| verification_terrain | text |  |  | Constat de l'agent sur place (projet QField) : CONFIRMEE, INFIRMEE ou NON_VERIFIABLE |
+| commentaire_terrain | text |  |  | Justification de l'agent, obligatoire si l'anomalie est infirmée |
+| date_verification | timestamp with time zone |  |  | Date de la vérification sur le terrain |
 | geom | geometry(Point,2154) |  |  | Localisation de l'anomalie |
 
 ### controle.correction (table)
@@ -417,6 +420,9 @@ Anomalies avec le libellé, la famille et la gravité de leur règle (couche QGI
 | valeur | numeric |  |  |  |
 | statut | text |  |  |  |
 | date_detection | timestamp with time zone |  |  |  |
+| verification_terrain | text |  |  |  |
+| commentaire_terrain | text |  |  |  |
+| date_verification | timestamp with time zone |  |  |  |
 | geom | geometry(Point,2154) |  |  |  |
 
 ## Schéma `ref`
@@ -862,7 +868,7 @@ Réparations avec support et famille de réseau (vue de travail)
 - **ref.qualite_annee** : `CERTAINE` Constatée pendant les travaux, `DEDUITE` Déduite du matériau ou de l'état, `INC` Indéterminée, `MEMOIRE` Souvenir, `PROJET` Reprise d'un plan de projet, `RECOLEMENT` Reprise d'un plan de récolement
 - **ref.source_donnee** : `DEDUIT` Valeur déduite ou calculée, `INC` Inconnue, `LEVE_GNSS` Levé GNSS (RTK), `LEVE_TACHEO` Levé au tachéomètre, `NUMERISATION` Numérisation d'un plan existant, `PLAN_SCANNE` Plan papier scanné et géoréférencé, `RECOLEMENT` Plan de récolement
 - **ref.statut_anomalie** : `ACCEPTEE` Acceptée (justifiée sur le terrain), `A_TRAITER` À traiter, `CORRIGEE` Corrigée manuellement, `CORRIGEE_AUTO` Corrigée automatiquement
-- **ref.type_intervention** : `CURAGE` Curage, `ITV` Inspection télévisée, `LEVE_TOPO` Levé topographique, `POSE` Pose ou création, `RENOUVELLEMENT` Renouvellement, `REPARATION` Réparation
+- **ref.type_intervention** : `CURAGE` Curage, `ITV` Inspection télévisée, `LEVE_TOPO` Levé topographique, `POSE` Pose ou création, `RENOUVELLEMENT` Renouvellement, `REPARATION` Réparation, `VISITE` Visite de regard
 - **ref.type_ouvrage** : `COMPTEUR` Compteur, `DEVERSOIR_ORAGE` Déversoir d'orage, `EXUTOIRE` Rejet au milieu naturel, `POSTE_REFOULEMENT` Poste de refoulement, `POTEAU_INCENDIE` Poteau incendie, `VANNE` Vanne, `VIDANGE` Vidange
 - **ref.type_regard** : `BORGNE` Regard borgne, `CHUTE` Regard de chute, `VISITE` Regard de visite
 - **ref.type_reseau** : `AEP` Adduction d'eau potable, `EP` Eaux pluviales, `EU` Eaux usées, `UNI` Unitaire
