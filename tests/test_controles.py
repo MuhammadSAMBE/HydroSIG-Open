@@ -3,6 +3,7 @@
 import pyogrio
 import pytest
 
+from hydrosig.controles.chaine import qualite_iso
 from hydrosig.controles.corrections import appliquer
 from hydrosig.controles.evaluation import REGLES_ATTENDUES, evaluer
 from hydrosig.controles.export import exporter_anomalies
@@ -58,6 +59,21 @@ def _controler(conn, catalogue) -> tuple[int, dict[str, int]]:
             for r in catalogue.regles
         }
     return execution, comptes
+
+
+def test_qualite_iso_par_element():
+    """Taux agrégés sur les règles d'un même élément, verdict au seuil inclus."""
+    resultats = [
+        {"code": "A", "element": "E1", "population": 100, "anomalies": 4, "restantes": 1},
+        {"code": "B", "element": "E1", "population": 100, "anomalies": 2, "restantes": 1},
+        {"code": "C", "element": "E2", "population": 50, "anomalies": 5, "restantes": 5},
+    ]
+    elements = qualite_iso(resultats, {"E1": 0.01, "E2": 0.05, "E3": 0.01})
+    assert [e["element"] for e in elements] == ["E1", "E2"]
+    e1, e2 = elements
+    assert (e1["controles"], e1["taux_avant"], e1["taux_apres"]) == (200, 0.03, 0.01)
+    assert e1["conforme"] and e1["regles"] == ["A", "B"]
+    assert e2["taux_apres"] == 0.1 and not e2["conforme"]
 
 
 @pytest.mark.bdd
