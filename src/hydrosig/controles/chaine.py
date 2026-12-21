@@ -98,8 +98,10 @@ def controler(
                 r["corrigees"] = corrections.get(r["code"], 0)
                 r["restantes"] = compter(cur, regle, catalogue.parametres_sql)
             evaluation = evaluer(cur, id_execution, fichier_erreurs)
+            # now() vaut l'heure de début de la transaction : clock_timestamp() donne la fin.
             cur.execute(
-                "UPDATE controle.execution SET date_fin = now() WHERE id_execution = %s "
+                "UPDATE controle.execution SET date_fin = clock_timestamp() "
+                "WHERE id_execution = %s "
                 "RETURNING to_char(date_debut, 'DD/MM/YYYY HH24:MI')",
                 (id_execution,),
             )

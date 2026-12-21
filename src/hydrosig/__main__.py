@@ -92,6 +92,12 @@ def _controler(args: argparse.Namespace) -> None:
     controler(corriger=not args.sans_correction)
 
 
+def _valoriser(args: argparse.Namespace) -> None:
+    from hydrosig.valorisation.chaine import valoriser
+
+    valoriser(avec_atlas=not args.sans_atlas)
+
+
 Commande = tuple[str, Callable[[argparse.Namespace], None], list[tuple[str, dict]]]
 
 COMMANDES: dict[str, Commande] = {
@@ -135,6 +141,11 @@ COMMANDES: dict[str, Commande] = {
                 {"action": "store_true", "help": "signaler sans corriger automatiquement"},
             )
         ],
+    ),
+    "valoriser": (
+        "produit atlas, fiches, profils en long, DXF, carte web et tableau de bord",
+        _valoriser,
+        [("--sans-atlas", {"action": "store_true", "help": "ne pas lancer QGIS pour l'atlas"})],
     ),
 }
 

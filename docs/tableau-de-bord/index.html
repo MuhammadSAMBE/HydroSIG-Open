@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord qualité, HydroSIG Open (réseau fictif)</title>
+<style>
+  .viz { color-scheme: light;
+    --surface: #ffffff; --plan: #f9f9f9; --encre: #191919; --encre-2: #666666;
+    --grille: #e7e7e7; --axe: #c2c2c2; --serie: #257de0; --anneau: rgba(11,11,11,0.10);
+    --classe-A: #1757ac; --classe-B: #519ced; --classe-C: #b6d5f8;
+    --bloquante: #dc3c3d; --majeure: #f18a59; --mineure: #fbb315;
+    --bon: #006c10; }
+  @media (prefers-color-scheme: dark) {
+    .viz { color-scheme: dark;
+      --surface: #191919; --plan: #0b0b0b; --encre: #efefef; --encre-2: #9c9c9c;
+      --grille: #303030; --axe: #474747; --serie: #338ced; --anneau: rgba(255,255,255,0.10);
+      --classe-A: #338ced; --classe-B: #1b64be; --classe-C: #0f4a96; --bon: #53c556; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--plan); color: var(--encre); }
+  header { padding: 20px 28px 12px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 6px 0 0; color: var(--encre-2); font-size: 13.5px; }
+  header a { color: var(--serie); }
+  main { max-width: 1180px; padding: 0 28px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .carte { background: var(--surface); border-radius: 8px; box-shadow: 0 0 0 1px var(--anneau); padding: 16px 18px; }
+  .large { grid-column: 1 / 3; }
+  h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .sous-titre { margin: 0 0 14px; color: var(--encre-2); font-size: 12.5px; }
+  .tuiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .tuile { background: var(--surface); border-radius: 8px; box-shadow: 0 0 0 1px var(--anneau); padding: 14px 16px; }
+  .tuile .valeur { font-size: 28px; font-weight: 600; line-height: 1.15; }
+  .tuile .libelle { font-size: 12.5px; color: var(--encre-2); margin-top: 4px; }
+  .etat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .etat::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .etat.ok { color: var(--bon); } .etat.ko { color: var(--bloquante); }
+  /* Barres horizontales : 18 px d'épaisseur, extrémité arrondie de 4 px, ligne de base commune. */
+  .barres { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; row-gap: 8px; column-gap: 10px; font-size: 12.5px; }
+  .barres .nom { color: var(--encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barres .piste { position: relative; height: 18px; border-left: 1px solid var(--axe); }
+  .barres .barre { height: 100%; border-radius: 0 4px 4px 0; background: var(--serie); }
+  .barres .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--encre); }
+  .empile { display: flex; height: 18px; gap: 2px; }
+  .empile span { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+  .empile span:last-child { border-radius: 0 4px 4px 0; }
+  .empile .C { color: #0b0b0b; }
+  .legende { display: flex; gap: 14px; font-size: 12px; color: var(--encre-2); margin: 0 0 10px; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .colonnes { display: flex; align-items: flex-end; gap: 6px; height: 170px; border-bottom: 1px solid var(--axe); padding: 0 2px; }
+  .colonnes .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .colonnes .col div { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; }
+  .colonnes .col.inconnue div { background: var(--axe); }
+  .colonnes .col small { font-size: 11px; color: var(--encre); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .etiquettes { display: flex; gap: 6px; padding: 4px 2px 0; }
+  .etiquettes span { flex: 1; text-align: center; font-size: 11px; color: var(--encre-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-weight: 600; color: var(--encre-2); border-bottom: 1px solid var(--axe); padding: 6px 8px 6px 0; }
+  td { border-bottom: 1px solid var(--grille); padding: 6px 8px 6px 0; vertical-align: middle; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .jauge { position: relative; height: 10px; width: 120px; border-left: 1px solid var(--axe); }
+  .jauge .barre { height: 100%; border-radius: 0 3px 3px 0; background: var(--serie); }
+  .jauge .seuil { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1.5px dashed var(--encre-2); }
+  .gravite { display: inline-flex; align-items: center; gap: 6px; }
+  .gravite::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--g); }
+  details { margin-top: 12px; font-size: 12.5px; }
+  summary { cursor: pointer; color: var(--encre-2); }
+  details table { margin-top: 8px; }
+  #infobulle { position: fixed; pointer-events: none; background: var(--surface); color: var(--encre); font-size: 12px;
+               padding: 6px 9px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.18), 0 0 0 1px var(--anneau); display: none; z-index: 10; }
+  [data-info] { cursor: default; }
+  [data-info]:hover { filter: brightness(1.08); }
+  footer { max-width: 1180px; padding: 0 28px 28px; font-size: 12px; color: var(--encre-2); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .large { grid-column: auto; } .tuiles { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body class="viz">
+<header>
+  <h1>Tableau de bord qualité du patrimoine</h1>
+  <p>Saint-Grégoire (35), réseau fictif sur fond réel. Données au 18/11/2026 (dernier levé intégré).
+     <a href="../carte/">Ouvrir la carte des réseaux</a></p>
+</header>
+<main>
+  <div class="tuiles large">
+    <div class="tuile"><div class="valeur">50,6 km</div><div class="libelle">Linéaire de canalisations, 4 réseaux</div></div>
+    <div class="tuile"><div class="valeur">60 %</div><div class="libelle">du linéaire en classe A (incertitude ≤ 40 cm)</div></div>
+    <div class="tuile"><div class="valeur">122</div><div class="libelle">anomalies à traiter, dont 10 bloquantes</div></div>
+    <div class="tuile"><div class="valeur">6/7</div><div class="libelle">éléments ISO 19157 conformes</div>
+<span class="etat ko">Lot non livrable</span></div>
+    <div class="tuile"><div class="valeur">97 %</div><div class="libelle">des erreurs injectées détectées (0 manquée)</div></div>
+  </div>
+
+  <section class="carte">
+    <h2>Précision du géoréférencement par réseau</h2>
+    <p class="sous-titre">Part du linéaire par classe de l'arrêté du 15 février 2012.</p>
+    <div class="legende"><span><i style="background: var(--classe-A)"></i>Classe A</span><span><i style="background: var(--classe-B)"></i>Classe B</span><span><i style="background: var(--classe-C)"></i>Classe C</span></div>
+    <div class="barres">
+      <span class="nom">Eau potable</span>
+      <div class="empile">
+        <span class="A" style="width: 22.64%; background: var(--classe-A)"
+              data-info="Eau potable, classe A : 4,67 km (22,6 %)">23 %</span>
+        <span class="B" style="width: 59.48%; background: var(--classe-B)"
+              data-info="Eau potable, classe B : 12,28 km (59,5 %)">59 %</span>
+        <span class="C" style="width: 17.88%; background: var(--classe-C)"
+              data-info="Eau potable, classe C : 3,69 km (17,9 %)">18 %</span>
+      </div>
+      <span class="val">20,6 km</span>
+      <span class="nom">Eaux usées</span>
+      <div class="empile">
+        <span class="A" style="width: 93.20%; background: var(--classe-A)"
+              data-info="Eaux usées, classe A : 14,28 km (93,2 %)">93 %</span>
+        <span class="B" style="width: 4.89%; background: var(--classe-B)"
+              data-info="Eaux usées, classe B : 0,75 km (4,9 %)"></span>
+        <span class="C" style="width: 1.91%; background: var(--classe-C)"
+              data-info="Eaux usées, classe C : 0,29 km (1,9 %)"></span>
+      </div>
+      <span class="val">15,3 km</span>
+      <span class="nom">Unitaire</span>
+      <div class="empile">
+        <span class="A" style="width: 77.29%; background: var(--classe-A)"
+              data-info="Unitaire, classe A : 1,17 km (77,3 %)">77 %</span>
+        <span class="B" style="width: 22.71%; background: var(--classe-B)"
+              data-info="Unitaire, classe B : 0,34 km (22,7 %)">23 %</span>
+      </div>
+      <span class="val">1,5 km</span>
+      <span class="nom">Eaux pluviales</span>
+      <div class="empile">
+        <span class="A" style="width: 79.15%; background: var(--classe-A)"
+              data-info="Eaux pluviales, classe A : 10,38 km (79,2 %)">79 %</span>
+        <span class="B" style="width: 18.23%; background: var(--classe-B)"
+              data-info="Eaux pluviales, classe B : 2,39 km (18,2 %)">18 %</span>
+        <span class="C" style="width: 2.62%; background: var(--classe-C)"
+              data-info="Eaux pluviales, classe C : 0,34 km (2,6 %)"></span>
+      </div>
+      <span class="val">13,1 km</span>
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Réseau</th><th class="n">Classe A (km)</th><th class="n">Classe B (km)</th><th class="n">Classe C (km)</th><th class="n">Total (km)</th></tr>
+<tr><td>Eau potable</td><td class="n">4,67</td><td class="n">12,28</td><td class="n">3,69</td><td class="n">20,64</td></tr><tr><td>Eaux usées</td><td class="n">14,28</td><td class="n">0,75</td><td class="n">0,29</td><td class="n">15,32</td></tr><tr><td>Unitaire</td><td class="n">1,17</td><td class="n">0,34</td><td class="n">0,00</td><td class="n">1,52</td></tr><tr><td>Eaux pluviales</td><td class="n">10,38</td><td class="n">2,39</td><td class="n">0,34</td><td class="n">13,11</td></tr>      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Apport des relevés de terrain</h2>
+    <p class="sous-titre">Nœuds (regards et ouvrages) par classe de précision, avant et après intégration des relevés GNSS et des récolements.</p>
+    <table>
+      <tr><th>Classe</th><th class="n">Avant</th><th class="n">Après</th></tr>
+<tr><td>Classe A</td><td class="n">163</td><td class="n">715</td></tr><tr><td>Classe B</td><td class="n">521</td><td class="n">59</td></tr><tr><td>Classe C</td><td class="n">92</td><td class="n">11</td></tr>    </table>
+    <p class="sous-titre" style="margin-top: 12px">Relevés GNSS : 378 appariés par code, 165 par proximité,
+      9 non appariés, 2 rejetés (précision insuffisante).
+      471 canalisations recalées sur les points levés.</p>
+  </section>
+
+  <section class="carte large">
+    <h2>Qualité du lot selon l'ISO 19157</h2>
+    <p class="sous-titre">Taux d'erreur après corrections automatiques, comparé au seuil de conformité de chaque élément (trait pointillé).</p>
+    <table>
+      <tr><th>Élément de qualité</th><th class="n">Objets contrôlés</th><th class="n">Anomalies</th><th class="n">Restantes</th><th>Taux restant et seuil</th><th class="n">Taux</th><th class="n">Seuil</th><th>Verdict</th></tr>
+      <tr>
+        <td>Cohérence logique : cohérence topologique</td>
+        <td class="n">4 025</td>
+        <td class="n">38</td>
+        <td class="n">28</td>
+        <td><div class="jauge" data-info="Cohérence logique : cohérence topologique : 0,70 % pour un seuil de 1,0 %">
+              <div class="barre" style="width: 21.7%"></div>
+              <div class="seuil" style="left: 31.2%"></div></div></td>
+        <td class="n">0,70 %</td>
+        <td class="n">1,0 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+      <tr>
+        <td>Cohérence logique : cohérence au domaine de valeurs</td>
+        <td class="n">1 068</td>
+        <td class="n">8</td>
+        <td class="n">8</td>
+        <td><div class="jauge" data-info="Cohérence logique : cohérence au domaine de valeurs : 0,75 % pour un seuil de 1,0 %">
+              <div class="barre" style="width: 23.4%"></div>
+              <div class="seuil" style="left: 31.2%"></div></div></td>
+        <td class="n">0,75 %</td>
+        <td class="n">1,0 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+      <tr>
+        <td>Cohérence logique : cohérence conceptuelle</td>
+        <td class="n">1 487</td>
+        <td class="n">21</td>
+        <td class="n">21</td>
+        <td><div class="jauge" data-info="Cohérence logique : cohérence conceptuelle : 1,41 % pour un seuil de 1,0 %">
+              <div class="barre" style="width: 44.1%"></div>
+              <div class="seuil" style="left: 31.2%"></div></div></td>
+        <td class="n">1,41 %</td>
+        <td class="n">1,0 %</td>
+        <td><span class="etat ko">Non conforme</span></td>
+      </tr>
+      <tr>
+        <td>Exhaustivité : excédent</td>
+        <td class="n">1 849</td>
+        <td class="n">12</td>
+        <td class="n">0</td>
+        <td><div class="jauge" data-info="Exhaustivité : excédent : 0,00 % pour un seuil de 0,5 %">
+              <div class="barre" style="width: 0.0%"></div>
+              <div class="seuil" style="left: 15.6%"></div></div></td>
+        <td class="n">0,00 %</td>
+        <td class="n">0,5 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+      <tr>
+        <td>Exhaustivité : omission</td>
+        <td class="n">4 025</td>
+        <td class="n">26</td>
+        <td class="n">26</td>
+        <td><div class="jauge" data-info="Exhaustivité : omission : 0,65 % pour un seuil de 2,0 %">
+              <div class="barre" style="width: 20.2%"></div>
+              <div class="seuil" style="left: 62.5%"></div></div></td>
+        <td class="n">0,65 %</td>
+        <td class="n">2,0 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+      <tr>
+        <td>Précision de position : précision absolue</td>
+        <td class="n">1 847</td>
+        <td class="n">23</td>
+        <td class="n">23</td>
+        <td><div class="jauge" data-info="Précision de position : précision absolue : 1,25 % pour un seuil de 2,0 %">
+              <div class="barre" style="width: 38.9%"></div>
+              <div class="seuil" style="left: 62.5%"></div></div></td>
+        <td class="n">1,25 %</td>
+        <td class="n">2,0 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+      <tr>
+        <td>Précision thématique : attributs quantitatifs</td>
+        <td class="n">3 001</td>
+        <td class="n">16</td>
+        <td class="n">16</td>
+        <td><div class="jauge" data-info="Précision thématique : attributs quantitatifs : 0,53 % pour un seuil de 1,0 %">
+              <div class="barre" style="width: 16.7%"></div>
+              <div class="seuil" style="left: 31.2%"></div></div></td>
+        <td class="n">0,53 %</td>
+        <td class="n">1,0 %</td>
+        <td><span class="etat ok">Conforme</span></td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="carte large">
+    <h2>Anomalies à traiter par contrôle</h2>
+    <p class="sous-titre">144 anomalies détectées, 22 corrigées automatiquement (accrochages, doublons), 122 à traiter par un opérateur.</p>
+    <div class="legende"><span><i style="background: #dc3c3d; border-radius: 50%"></i>Bloquante</span><span><i style="background: #f18a59; border-radius: 50%"></i>Majeure</span><span><i style="background: #fbb315; border-radius: 50%"></i>Mineure</span></div>
+    <div class="barres" style="grid-template-columns: 330px 1fr 40px">
+      <span class="nom gravite" style="--g: var(--bloquante)" title="TOPO_EXTREMITE_LIBRE">Canalisation sans regard amont ou aval</span>
+      <div class="piste"><div class="barre" style="width: 66.7%"
+           data-info="TOPO_EXTREMITE_LIBRE (bloquante) : 10 anomalies"></div></div>
+      <span class="val">10</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="HYD_CONTRE_PENTE">Contre-pente</span>
+      <div class="piste"><div class="barre" style="width: 100.0%"
+           data-info="HYD_CONTRE_PENTE (majeure) : 15 anomalies"></div></div>
+      <span class="val">15</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="HYD_DN_DECROISSANT">Diamètre plus petit qu&#39;à l&#39;amont</span>
+      <div class="piste"><div class="barre" style="width: 100.0%"
+           data-info="HYD_DN_DECROISSANT (majeure) : 15 anomalies"></div></div>
+      <span class="val">15</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="TOPO_NOEUD_ISOLE">Regard relié à aucune canalisation</span>
+      <div class="piste"><div class="barre" style="width: 93.3%"
+           data-info="TOPO_NOEUD_ISOLE (majeure) : 14 anomalies"></div></div>
+      <span class="val">14</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="TOPO_ECART_LEVE_XY">Position en base hors de sa classe de précision</span>
+      <div class="piste"><div class="barre" style="width: 73.3%"
+           data-info="TOPO_ECART_LEVE_XY (majeure) : 11 anomalies"></div></div>
+      <span class="val">11</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="ATT_DIAMETRE_ABSENT">Diamètre non renseigné</span>
+      <div class="piste"><div class="barre" style="width: 66.7%"
+           data-info="ATT_DIAMETRE_ABSENT (majeure) : 10 anomalies"></div></div>
+      <span class="val">10</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="ATT_MATERIAU_INCONNU">Matériau non renseigné</span>
+      <div class="piste"><div class="barre" style="width: 66.7%"
+           data-info="ATT_MATERIAU_INCONNU (majeure) : 10 anomalies"></div></div>
+      <span class="val">10</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="ATT_COUPLE_MATERIAU_DN">Diamètre hors catalogue du matériau</span>
+      <div class="piste"><div class="barre" style="width: 53.3%"
+           data-info="ATT_COUPLE_MATERIAU_DN (majeure) : 8 anomalies"></div></div>
+      <span class="val">8</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="TOPO_Z_MNT">Cote tampon incohérente avec le MNT</span>
+      <div class="piste"><div class="barre" style="width: 46.7%"
+           data-info="TOPO_Z_MNT (majeure) : 7 anomalies"></div></div>
+      <span class="val">7</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="HYD_SENS_INVERSE">Canalisation saisie à contre-sens de l&#39;écoulement</span>
+      <div class="piste"><div class="barre" style="width: 40.0%"
+           data-info="HYD_SENS_INVERSE (majeure) : 6 anomalies"></div></div>
+      <span class="val">6</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="TOPO_ECART_LEVE_Z">Cote tampon en base hors de sa précision</span>
+      <div class="piste"><div class="barre" style="width: 33.3%"
+           data-info="TOPO_ECART_LEVE_Z (majeure) : 5 anomalies"></div></div>
+      <span class="val">5</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="TOPO_AUTO_INTERSECTION">Tracé de canalisation qui se recoupe</span>
+      <div class="piste"><div class="barre" style="width: 26.7%"
+           data-info="TOPO_AUTO_INTERSECTION (majeure) : 4 anomalies"></div></div>
+      <span class="val">4</span>
+      <span class="nom gravite" style="--g: var(--majeure)" title="ATT_RADIER_ABSENT">Cote radier de regard non renseignée</span>
+      <div class="piste"><div class="barre" style="width: 6.7%"
+           data-info="ATT_RADIER_ABSENT (majeure) : 1 anomalie"></div></div>
+      <span class="val">1</span>
+      <span class="nom gravite" style="--g: var(--mineure)" title="ATT_ANNEE_ABSENTE">Année de pose non renseignée</span>
+      <div class="piste"><div class="barre" style="width: 33.3%"
+           data-info="ATT_ANNEE_ABSENTE (mineure) : 5 anomalies"></div></div>
+      <span class="val">5</span>
+      <span class="nom gravite" style="--g: var(--mineure)" title="HYD_PENTE_FAIBLE">Pente inférieure au minimum</span>
+      <div class="piste"><div class="barre" style="width: 6.7%"
+           data-info="HYD_PENTE_FAIBLE (mineure) : 1 anomalie"></div></div>
+      <span class="val">1</span>
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Code</th><th>Contrôle</th><th>Gravité</th><th class="n">À traiter</th></tr>
+<tr><td>TOPO_EXTREMITE_LIBRE</td><td>Canalisation sans regard amont ou aval</td><td>Bloquante</td><td class="n">10</td></tr><tr><td>HYD_CONTRE_PENTE</td><td>Contre-pente</td><td>Majeure</td><td class="n">15</td></tr><tr><td>HYD_DN_DECROISSANT</td><td>Diamètre plus petit qu&#39;à l&#39;amont</td><td>Majeure</td><td class="n">15</td></tr><tr><td>TOPO_NOEUD_ISOLE</td><td>Regard relié à aucune canalisation</td><td>Majeure</td><td class="n">14</td></tr><tr><td>TOPO_ECART_LEVE_XY</td><td>Position en base hors de sa classe de précision</td><td>Majeure</td><td class="n">11</td></tr><tr><td>ATT_DIAMETRE_ABSENT</td><td>Diamètre non renseigné</td><td>Majeure</td><td class="n">10</td></tr><tr><td>ATT_MATERIAU_INCONNU</td><td>Matériau non renseigné</td><td>Majeure</td><td class="n">10</td></tr><tr><td>ATT_COUPLE_MATERIAU_DN</td><td>Diamètre hors catalogue du matériau</td><td>Majeure</td><td class="n">8</td></tr><tr><td>TOPO_Z_MNT</td><td>Cote tampon incohérente avec le MNT</td><td>Majeure</td><td class="n">7</td></tr><tr><td>HYD_SENS_INVERSE</td><td>Canalisation saisie à contre-sens de l&#39;écoulement</td><td>Majeure</td><td class="n">6</td></tr><tr><td>TOPO_ECART_LEVE_Z</td><td>Cote tampon en base hors de sa précision</td><td>Majeure</td><td class="n">5</td></tr><tr><td>TOPO_AUTO_INTERSECTION</td><td>Tracé de canalisation qui se recoupe</td><td>Majeure</td><td class="n">4</td></tr><tr><td>ATT_RADIER_ABSENT</td><td>Cote radier de regard non renseignée</td><td>Majeure</td><td class="n">1</td></tr><tr><td>ATT_ANNEE_ABSENTE</td><td>Année de pose non renseignée</td><td>Mineure</td><td class="n">5</td></tr><tr><td>HYD_PENTE_FAIBLE</td><td>Pente inférieure au minimum</td><td>Mineure</td><td class="n">1</td></tr>      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Âge du patrimoine</h2>
+    <p class="sous-titre">Linéaire posé par décennie, en kilomètres.</p>
+    <div class="colonnes">
+      <div class="col" data-info="Décennie 1930 : 0,05 km">
+        <small>0,1</small><div style="height: 0.7px"></div></div>
+      <div class="col" data-info="Décennie 1940 : 0,15 km">
+        <small>0,2</small><div style="height: 1.9px"></div></div>
+      <div class="col" data-info="Décennie 1950 : 2,55 km">
+        <small>2,5</small><div style="height: 32.2px"></div></div>
+      <div class="col" data-info="Décennie 1960 : 7,50 km">
+        <small>7,5</small><div style="height: 94.9px"></div></div>
+      <div class="col" data-info="Décennie 1970 : 11,07 km">
+        <small>11,1</small><div style="height: 140.0px"></div></div>
+      <div class="col" data-info="Décennie 1980 : 10,06 km">
+        <small>10,1</small><div style="height: 127.2px"></div></div>
+      <div class="col" data-info="Décennie 1990 : 9,68 km">
+        <small>9,7</small><div style="height: 122.5px"></div></div>
+      <div class="col" data-info="Décennie 2000 : 7,99 km">
+        <small>8,0</small><div style="height: 101.0px"></div></div>
+      <div class="col" data-info="Décennie 2010 : 1,28 km">
+        <small>1,3</small><div style="height: 16.1px"></div></div>
+      <div class="col inconnue" data-info="Année de pose inconnue : 0,26 km">
+        <small>0,3</small><div style="height: 3.3px"></div></div>
+    </div>
+    <div class="etiquettes"><span>1930</span><span>1940</span><span>1950</span><span>1960</span><span>1970</span><span>1980</span><span>1990</span><span>2000</span><span>2010</span><span>Inconnue</span></div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Décennie</th><th class="n">Linéaire (km)</th></tr>
+<tr><td>1930</td><td class="n">0,05</td></tr><tr><td>1940</td><td class="n">0,15</td></tr><tr><td>1950</td><td class="n">2,55</td></tr><tr><td>1960</td><td class="n">7,50</td></tr><tr><td>1970</td><td class="n">11,07</td></tr><tr><td>1980</td><td class="n">10,06</td></tr><tr><td>1990</td><td class="n">9,68</td></tr><tr><td>2000</td><td class="n">7,99</td></tr><tr><td>2010</td><td class="n">1,28</td></tr><tr><td>Inconnue</td><td class="n">0,26</td></tr>      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Matériaux</h2>
+    <p class="sous-titre">Linéaire par matériau, en kilomètres.</p>
+    <div class="barres">
+      <span class="nom">PVC U lisse</span>
+      <div class="piste"><div class="barre" style="width: 100.0%" data-info="PVC U lisse : 14,97 km"></div></div>
+      <span class="val">15,0</span>
+      <span class="nom">Béton non armé</span>
+      <div class="piste"><div class="barre" style="width: 55.0%" data-info="Béton non armé : 8,23 km"></div></div>
+      <span class="val">8,2</span>
+      <span class="nom">Amiante-ciment</span>
+      <div class="piste"><div class="barre" style="width: 41.5%" data-info="Amiante-ciment : 6,22 km"></div></div>
+      <span class="val">6,2</span>
+      <span class="nom">Fonte ductile</span>
+      <div class="piste"><div class="barre" style="width: 38.2%" data-info="Fonte ductile : 5,72 km"></div></div>
+      <span class="val">5,7</span>
+      <span class="nom">Grès</span>
+      <div class="piste"><div class="barre" style="width: 32.2%" data-info="Grès : 4,82 km"></div></div>
+      <span class="val">4,8</span>
+      <span class="nom">Fonte grise</span>
+      <div class="piste"><div class="barre" style="width: 23.8%" data-info="Fonte grise : 3,56 km"></div></div>
+      <span class="val">3,6</span>
+      <span class="nom">Béton armé</span>
+      <div class="piste"><div class="barre" style="width: 17.8%" data-info="Béton armé : 2,66 km"></div></div>
+      <span class="val">2,7</span>
+      <span class="nom">Autres matériaux</span>
+      <div class="piste"><div class="barre" style="width: 29.4%" data-info="Autres matériaux : 4,41 km"></div></div>
+      <span class="val">4,4</span>
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Matériau</th><th class="n">Linéaire (km)</th></tr>
+<tr><td>PVC U lisse</td><td class="n">14,97</td></tr><tr><td>Béton non armé</td><td class="n">8,23</td></tr><tr><td>Amiante-ciment</td><td class="n">6,22</td></tr><tr><td>Fonte ductile</td><td class="n">5,72</td></tr><tr><td>Grès</td><td class="n">4,82</td></tr><tr><td>Fonte grise</td><td class="n">3,56</td></tr><tr><td>Béton armé</td><td class="n">2,66</td></tr><tr><td>Autres matériaux</td><td class="n">4,41</td></tr>      </table></details>
+  </section>
+</main>
+<footer>HydroSIG Open 0.1.0. Réseau entièrement fictif sur fond de données ouvertes (IGN, cadastre Etalab). Lambert 93, NGF-IGN69.
+  Indicateurs calculés par « hydrosig valoriser » depuis la base PostGIS et les bilans d'intégration et de contrôle.</footer>
+<div id="infobulle" role="tooltip"></div>
+<script>
+  // Infobulle commune : elle complète les valeurs affichées et les tableaux, sans les remplacer.
+  const bulle = document.getElementById("infobulle");
+  document.querySelectorAll("[data-info]").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      bulle.textContent = el.dataset.info;
+      bulle.style.display = "block";
+      bulle.style.left = Math.min(e.clientX + 12, innerWidth - bulle.offsetWidth - 8) + "px";
+      bulle.style.top = (e.clientY + 14) + "px";
+    });
+    el.addEventListener("mouseleave", () => { bulle.style.display = "none"; });
+  });
+</script>
+</body>
+</html>

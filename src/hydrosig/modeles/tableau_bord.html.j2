@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord qualité, HydroSIG Open (réseau fictif)</title>
+<style>
+  .viz { color-scheme: light;
+    --surface: #ffffff; --plan: #f9f9f9; --encre: #191919; --encre-2: #666666;
+    --grille: #e7e7e7; --axe: #c2c2c2; --serie: #257de0; --anneau: rgba(11,11,11,0.10);
+    --classe-A: {{ classes.A }}; --classe-B: {{ classes.B }}; --classe-C: {{ classes.C }};
+    --bloquante: {{ gravites.BLOQUANTE }}; --majeure: {{ gravites.MAJEURE }}; --mineure: {{ gravites.MINEURE }};
+    --bon: #006c10; }
+  @media (prefers-color-scheme: dark) {
+    .viz { color-scheme: dark;
+      --surface: #191919; --plan: #0b0b0b; --encre: #efefef; --encre-2: #9c9c9c;
+      --grille: #303030; --axe: #474747; --serie: #338ced; --anneau: rgba(255,255,255,0.10);
+      --classe-A: #338ced; --classe-B: #1b64be; --classe-C: #0f4a96; --bon: #53c556; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--plan); color: var(--encre); }
+  header { padding: 20px 28px 12px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 6px 0 0; color: var(--encre-2); font-size: 13.5px; }
+  header a { color: var(--serie); }
+  main { max-width: 1180px; padding: 0 28px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .carte { background: var(--surface); border-radius: 8px; box-shadow: 0 0 0 1px var(--anneau); padding: 16px 18px; }
+  .large { grid-column: 1 / 3; }
+  h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .sous-titre { margin: 0 0 14px; color: var(--encre-2); font-size: 12.5px; }
+  .tuiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .tuile { background: var(--surface); border-radius: 8px; box-shadow: 0 0 0 1px var(--anneau); padding: 14px 16px; }
+  .tuile .valeur { font-size: 28px; font-weight: 600; line-height: 1.15; }
+  .tuile .libelle { font-size: 12.5px; color: var(--encre-2); margin-top: 4px; }
+  .etat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+  .etat::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .etat.ok { color: var(--bon); } .etat.ko { color: var(--bloquante); }
+  /* Barres horizontales : 18 px d'épaisseur, extrémité arrondie de 4 px, ligne de base commune. */
+  .barres { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; row-gap: 8px; column-gap: 10px; font-size: 12.5px; }
+  .barres .nom { color: var(--encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barres .piste { position: relative; height: 18px; border-left: 1px solid var(--axe); }
+  .barres .barre { height: 100%; border-radius: 0 4px 4px 0; background: var(--serie); }
+  .barres .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--encre); }
+  .empile { display: flex; height: 18px; gap: 2px; }
+  .empile span { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+  .empile span:last-child { border-radius: 0 4px 4px 0; }
+  .empile .C { color: #0b0b0b; }
+  .legende { display: flex; gap: 14px; font-size: 12px; color: var(--encre-2); margin: 0 0 10px; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .colonnes { display: flex; align-items: flex-end; gap: 6px; height: 170px; border-bottom: 1px solid var(--axe); padding: 0 2px; }
+  .colonnes .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .colonnes .col div { width: 100%; max-width: 24px; background: var(--serie); border-radius: 4px 4px 0 0; }
+  .colonnes .col.inconnue div { background: var(--axe); }
+  .colonnes .col small { font-size: 11px; color: var(--encre); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .etiquettes { display: flex; gap: 6px; padding: 4px 2px 0; }
+  .etiquettes span { flex: 1; text-align: center; font-size: 11px; color: var(--encre-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-weight: 600; color: var(--encre-2); border-bottom: 1px solid var(--axe); padding: 6px 8px 6px 0; }
+  td { border-bottom: 1px solid var(--grille); padding: 6px 8px 6px 0; vertical-align: middle; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .jauge { position: relative; height: 10px; width: 120px; border-left: 1px solid var(--axe); }
+  .jauge .barre { height: 100%; border-radius: 0 3px 3px 0; background: var(--serie); }
+  .jauge .seuil { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1.5px dashed var(--encre-2); }
+  .gravite { display: inline-flex; align-items: center; gap: 6px; }
+  .gravite::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--g); }
+  details { margin-top: 12px; font-size: 12.5px; }
+  summary { cursor: pointer; color: var(--encre-2); }
+  details table { margin-top: 8px; }
+  #infobulle { position: fixed; pointer-events: none; background: var(--surface); color: var(--encre); font-size: 12px;
+               padding: 6px 9px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.18), 0 0 0 1px var(--anneau); display: none; z-index: 10; }
+  [data-info] { cursor: default; }
+  [data-info]:hover { filter: brightness(1.08); }
+  footer { max-width: 1180px; padding: 0 28px 28px; font-size: 12px; color: var(--encre-2); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .large { grid-column: auto; } .tuiles { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body class="viz">
+<header>
+  <h1>Tableau de bord qualité du patrimoine</h1>
+  <p>Saint-Grégoire (35), réseau fictif sur fond réel. Données au {{ i.date_donnees | date_fr }} (dernier levé intégré).
+     <a href="../carte/">Ouvrir la carte des réseaux</a></p>
+</header>
+<main>
+  <div class="tuiles large">
+    <div class="tuile"><div class="valeur">{{ i.total_km | fr(1) }} km</div><div class="libelle">Linéaire de canalisations, 4 réseaux</div></div>
+    <div class="tuile"><div class="valeur">{{ i.part_classe_a | pct(0) }}</div><div class="libelle">du linéaire en classe A (incertitude ≤ 40 cm)</div></div>
+    <div class="tuile"><div class="valeur">{{ i.anomalies.restantes }}</div><div class="libelle">anomalies à traiter, dont {{ i.anomalies.bloquantes_restantes }} bloquantes</div></div>
+    <div class="tuile"><div class="valeur">{{ i.conformes }}/{{ i.iso | length }}</div><div class="libelle">éléments ISO 19157 conformes</div>
+      {% if i.conformes == i.iso | length %}<span class="etat ok">Lot livrable</span>{% else %}<span class="etat ko">Lot non livrable</span>{% endif %}</div>
+    <div class="tuile"><div class="valeur">{{ i.evaluation.taux_detection | pct(0) }}</div><div class="libelle">des erreurs injectées détectées ({{ i.evaluation.manquees }} manquée{{ 's' if i.evaluation.manquees > 1 }})</div></div>
+  </div>
+
+  <section class="carte">
+    <h2>Précision du géoréférencement par réseau</h2>
+    <p class="sous-titre">Part du linéaire par classe de l'arrêté du 15 février 2012.</p>
+    <div class="legende">{% for c in classes %}<span><i style="background: var(--classe-{{ c }})"></i>Classe {{ c }}</span>{% endfor %}</div>
+    <div class="barres">
+      {% for r in i.reseaux %}
+      <span class="nom">{{ r.libelle }}</span>
+      <div class="empile">
+        {% for c in r.classes if c.km > 0 %}
+        <span class="{{ c.classe }}" style="width: {{ '%.2f' | format(c.part * 100) }}%; background: var(--classe-{{ c.classe }})"
+              data-info="{{ r.libelle }}, classe {{ c.classe }} : {{ c.km | fr(2) }} km ({{ c.part | pct }})">{% if c.part >= 0.12 %}{{ c.part | pct(0) }}{% endif %}</span>
+        {% endfor %}
+      </div>
+      <span class="val">{{ r.km | fr(1) }} km</span>
+      {% endfor %}
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Réseau</th>{% for c in classes %}<th class="n">Classe {{ c }} (km)</th>{% endfor %}<th class="n">Total (km)</th></tr>
+      {% for r in i.reseaux %}<tr><td>{{ r.libelle }}</td>{% for c in r.classes %}<td class="n">{{ c.km | fr(2) }}</td>{% endfor %}<td class="n">{{ r.km | fr(2) }}</td></tr>{% endfor %}
+      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Apport des relevés de terrain</h2>
+    <p class="sous-titre">Nœuds (regards et ouvrages) par classe de précision, avant et après intégration des relevés GNSS et des récolements.</p>
+    <table>
+      <tr><th>Classe</th><th class="n">Avant</th><th class="n">Après</th></tr>
+      {% for c in classes %}<tr><td>Classe {{ c }}</td><td class="n">{{ i.classes_avant[c] | fr }}</td><td class="n">{{ i.classes_apres[c] | fr }}</td></tr>{% endfor %}
+    </table>
+    <p class="sous-titre" style="margin-top: 12px">Relevés GNSS : {{ i.releves.CODE }} appariés par code, {{ i.releves.PROXIMITE }} par proximité,
+      {{ i.releves.NON_APPARIE }} non appariés, {{ i.releves.REJETE }} rejetés (précision insuffisante).
+      {{ i.releves.canalisations_precisees }} canalisations recalées sur les points levés.</p>
+  </section>
+
+  <section class="carte large">
+    <h2>Qualité du lot selon l'ISO 19157</h2>
+    <p class="sous-titre">Taux d'erreur après corrections automatiques, comparé au seuil de conformité de chaque élément (trait pointillé).</p>
+    <table>
+      <tr><th>Élément de qualité</th><th class="n">Objets contrôlés</th><th class="n">Anomalies</th><th class="n">Restantes</th><th>Taux restant et seuil</th><th class="n">Taux</th><th class="n">Seuil</th><th>Verdict</th></tr>
+      {% set echelle = (i.iso | map(attribute='seuil') | max) * 1.6 %}
+      {% for e in i.iso %}
+      <tr>
+        <td>{{ e.element }}</td>
+        <td class="n">{{ e.controles | fr }}</td>
+        <td class="n">{{ e.anomalies | fr }}</td>
+        <td class="n">{{ e.restantes | fr }}</td>
+        <td><div class="jauge" data-info="{{ e.element }} : {{ e.taux_apres | pct(2) }} pour un seuil de {{ e.seuil | pct(1) }}">
+              <div class="barre" style="width: {{ '%.1f' | format([e.taux_apres / echelle, 1] | min * 100) }}%"></div>
+              <div class="seuil" style="left: {{ '%.1f' | format(e.seuil / echelle * 100) }}%"></div></div></td>
+        <td class="n">{{ e.taux_apres | pct(2) }}</td>
+        <td class="n">{{ e.seuil | pct(1) }}</td>
+        <td>{% if e.conforme %}<span class="etat ok">Conforme</span>{% else %}<span class="etat ko">Non conforme</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="carte large">
+    <h2>Anomalies à traiter par contrôle</h2>
+    <p class="sous-titre">{{ i.anomalies.detectees }} anomalies détectées, {{ i.anomalies.corrigees_auto }} corrigées automatiquement (accrochages, doublons), {{ i.anomalies.restantes }} à traiter par un opérateur.</p>
+    <div class="legende">{% for g, couleur in gravites.items() %}<span><i style="background: {{ couleur }}; border-radius: 50%"></i>{{ g | capitalize }}</span>{% endfor %}</div>
+    {% set maximum = i.anomalies.par_regle | map(attribute='nombre') | max %}
+    <div class="barres" style="grid-template-columns: 330px 1fr 40px">
+      {% for r in i.anomalies.par_regle %}
+      <span class="nom gravite" style="--g: var(--{{ r.gravite | lower }})" title="{{ r.code_regle }}">{{ r.libelle }}</span>
+      <div class="piste"><div class="barre" style="width: {{ '%.1f' | format(r.nombre / maximum * 100) }}%"
+           data-info="{{ r.code_regle }} ({{ r.gravite | lower }}) : {{ r.nombre }} anomalie{{ 's' if r.nombre > 1 }}"></div></div>
+      <span class="val">{{ r.nombre }}</span>
+      {% endfor %}
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Code</th><th>Contrôle</th><th>Gravité</th><th class="n">À traiter</th></tr>
+      {% for r in i.anomalies.par_regle %}<tr><td>{{ r.code_regle }}</td><td>{{ r.libelle }}</td><td>{{ r.gravite | capitalize }}</td><td class="n">{{ r.nombre }}</td></tr>{% endfor %}
+      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Âge du patrimoine</h2>
+    <p class="sous-titre">Linéaire posé par décennie, en kilomètres.</p>
+    {% set maximum = i.decennies | map(attribute='km') | max %}
+    <div class="colonnes">
+      {% for d in i.decennies %}
+      <div class="col{{ ' inconnue' if d.libelle == 'Inconnue' }}" data-info="{{ 'Décennie ' ~ d.libelle if d.libelle != 'Inconnue' else 'Année de pose inconnue' }} : {{ d.km | fr(2) }} km">
+        <small>{{ d.km | fr(1) }}</small><div style="height: {{ '%.1f' | format(d.km / maximum * 140) }}px"></div></div>
+      {% endfor %}
+    </div>
+    <div class="etiquettes">{% for d in i.decennies %}<span>{{ d.libelle }}</span>{% endfor %}</div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Décennie</th><th class="n">Linéaire (km)</th></tr>
+      {% for d in i.decennies %}<tr><td>{{ d.libelle }}</td><td class="n">{{ d.km | fr(2) }}</td></tr>{% endfor %}
+      </table></details>
+  </section>
+
+  <section class="carte">
+    <h2>Matériaux</h2>
+    <p class="sous-titre">Linéaire par matériau, en kilomètres.</p>
+    {% set maximum = i.materiaux | map(attribute='km') | max %}
+    <div class="barres">
+      {% for m in i.materiaux %}
+      <span class="nom">{{ m.libelle }}</span>
+      <div class="piste"><div class="barre" style="width: {{ '%.1f' | format(m.km / maximum * 100) }}%" data-info="{{ m.libelle }} : {{ m.km | fr(2) }} km"></div></div>
+      <span class="val">{{ m.km | fr(1) }}</span>
+      {% endfor %}
+    </div>
+    <details><summary>Voir le tableau</summary>
+      <table><tr><th>Matériau</th><th class="n">Linéaire (km)</th></tr>
+      {% for m in i.materiaux %}<tr><td>{{ m.libelle }}</td><td class="n">{{ m.km | fr(2) }}</td></tr>{% endfor %}
+      </table></details>
+  </section>
+</main>
+<footer>HydroSIG Open {{ version }}. Réseau entièrement fictif sur fond de données ouvertes (IGN, cadastre Etalab). Lambert 93, NGF-IGN69.
+  Indicateurs calculés par « hydrosig valoriser » depuis la base PostGIS et les bilans d'intégration et de contrôle.</footer>
+<div id="infobulle" role="tooltip"></div>
+<script>
+  // Infobulle commune : elle complète les valeurs affichées et les tableaux, sans les remplacer.
+  const bulle = document.getElementById("infobulle");
+  document.querySelectorAll("[data-info]").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      bulle.textContent = el.dataset.info;
+      bulle.style.display = "block";
+      bulle.style.left = Math.min(e.clientX + 12, innerWidth - bulle.offsetWidth - 8) + "px";
+      bulle.style.top = (e.clientY + 14) + "px";
+    });
+    el.addEventListener("mouseleave", () => { bulle.style.display = "none"; });
+  });
+</script>
+</body>
+</html>

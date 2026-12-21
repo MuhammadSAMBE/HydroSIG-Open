@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des réseaux, HydroSIG Open (réseau fictif)</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+      integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"
+        integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+<script src="donnees.js"></script>
+<style>
+  :root { --encre: #191919; --encre-2: #666666; --filet: #e7e7e7; --fond: #ffffff; --plan: #f9f9f9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--encre); }
+  body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 300px 1fr; }
+  header { grid-column: 1 / 3; display: flex; align-items: baseline; gap: 16px; padding: 10px 16px;
+           border-bottom: 1px solid var(--filet); background: var(--fond); }
+  header h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  header .avertissement { font-size: 13px; color: #8a3b00; }
+  header a { margin-left: auto; font-size: 13px; color: #1757ac; }
+  aside { overflow-y: auto; padding: 12px 16px; background: var(--plan); border-right: 1px solid var(--filet); font-size: 13px; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--encre-2); margin: 18px 0 6px; font-weight: 600; }
+  aside h2:first-child { margin-top: 0; }
+  label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .trait { width: 28px; height: 0; border-top-width: 3px; flex: none; }
+  .pastille { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px #c2c2c2; }
+  .carre { width: 14px; height: 10px; flex: none; }
+  .resume { color: var(--encre-2); line-height: 1.5; }
+  .recherche { display: flex; gap: 6px; }
+  .recherche input { flex: 1; padding: 5px 7px; border: 1px solid #c2c2c2; border-radius: 4px; font: inherit; }
+  .recherche button { padding: 5px 10px; border: 1px solid #c2c2c2; background: #fff; border-radius: 4px; font: inherit; cursor: pointer; }
+  #message { color: var(--encre-2); min-height: 1.4em; }
+  #carte { height: 100%; }
+  .maplibregl-popup-content { font-size: 12.5px; padding: 10px 12px; }
+  .maplibregl-popup-content table { border-collapse: collapse; }
+  .maplibregl-popup-content td { padding: 1px 8px 1px 0; vertical-align: top; }
+  .maplibregl-popup-content td:first-child { color: var(--encre-2); }
+  .maplibregl-popup-content strong { display: block; margin-bottom: 4px; }
+  .source { font-size: 11px; color: var(--encre-2); margin-top: 18px; line-height: 1.4; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: auto 45vh 1fr; } aside { order: 3; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>HydroSIG Open : réseaux d'eau et d'assainissement</h1>
+  <span class="avertissement">Réseau fictif sur fond réel (Saint-Grégoire, 35)</span>
+  <a href="../tableau-de-bord/">Tableau de bord qualité</a>
+</header>
+<aside>
+  <h2>Patrimoine</h2>
+  <div class="resume">
+    {{ resume.canalisations | fr }} canalisations, {{ resume.lineaire_km | fr(1) }} km<br>
+    {{ resume.regards | fr }} regards, {{ resume.ouvrages | fr }} ouvrages<br>
+    {{ resume.branchements | fr }} branchements<br>
+    {{ resume.anomalies | fr }} anomalies à traiter
+  </div>
+
+  <h2>Rechercher un objet</h2>
+  <form class="recherche" id="recherche">
+    <input id="code" placeholder="EU-R-0028, AEP-C-0012..." aria-label="Code de l'objet" autocomplete="off">
+    <button type="submit">Aller</button>
+  </form>
+  <div id="message" role="status"></div>
+
+  <h2>Réseaux</h2>
+  {% for code, style in reseaux.items() %}
+  <label><input type="checkbox" data-reseau="{{ code }}" checked>
+    <span class="trait" style="border-top-color: {{ style.couleur }}; border-top-style: {{ 'dashed' if style.trait == 'TIRETS' else ('dotted' if style.trait == 'MIXTE' else 'solid') }}"></span>
+    {{ style.libelle }} ({{ code }})</label>
+  {% endfor %}
+  <label><input type="checkbox" id="branchements" checked> Branchements</label>
+  <label><input type="checkbox" id="noeuds" checked> Regards et ouvrages</label>
+
+  <h2>Couleur des canalisations</h2>
+  <label><input type="radio" name="theme" value="reseau" checked> Par réseau (NF P 98-332)</label>
+  <label><input type="radio" name="theme" value="classe"> Par classe de précision</label>
+  <div id="legende-classes" hidden>
+    {% for classe, couleur in classes.items() %}
+    <label><span class="trait" style="border-top-color: {{ couleur }}; border-top-width: 4px"></span> Classe {{ classe }}</label>
+    {% endfor %}
+  </div>
+
+  <h2>Anomalies à traiter</h2>
+  {% for gravite, couleur in gravites.items() %}
+  <label><input type="checkbox" data-gravite="{{ gravite }}" checked>
+    <span class="pastille" style="background: {{ couleur }}"></span> {{ gravite | capitalize }}</label>
+  {% endfor %}
+
+  <h2>Fond de plan</h2>
+  <label><input type="radio" name="fond" value="plan" checked> Plan IGN</label>
+  <label><input type="radio" name="fond" value="ortho"> Photographies aériennes</label>
+  <label><input type="radio" name="fond" value="aucun"> Sans fond</label>
+  <label><input type="checkbox" id="cadastre"> Parcellaire cadastral</label>
+
+  <p class="source">
+    Fonds : Géoplateforme IGN (Plan IGN, BD ORTHO, Parcellaire Express), Licence Ouverte 2.0.
+    Réseau, anomalies et cotes : données fictives générées par HydroSIG Open, contrôlées selon
+    les règles du dépôt. Coordonnées RGF93 Lambert 93 en base, WGS84 pour l'affichage.
+  </p>
+</aside>
+<div id="carte"></div>
+<script>
+"use strict";
+const D = window.DONNEES;
+const RESEAUX = {{ reseaux | tojson }};
+const CLASSES = {{ classes | tojson }};
+const GRAVITES = {{ gravites | tojson }};
+const TRAITS = { TIRETS: [3, 2], MIXTE: [4, 1.5, 1, 1.5] };
+
+function wmts(couche, style, format) {
+  return "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=" + couche +
+    "&STYLE=" + style + "&TILEMATRIXSET=PM&FORMAT=" + format + "&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+}
+function source(url) {
+  return { type: "raster", tiles: [url], tileSize: 256, maxzoom: 19,
+           attribution: "© IGN Géoplateforme" };
+}
+
+const carte = new maplibregl.Map({
+  container: "carte",
+  center: {{ centre | list | tojson }},
+  zoom: 15.6,
+  maxZoom: 21,
+  style: {
+    version: 8,
+    sources: {
+      plan: source(wmts("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "normal", "image/png")),
+      ortho: source(wmts("ORTHOIMAGERY.ORTHOPHOTOS", "normal", "image/jpeg")),
+      cadastre: source(wmts("CADASTRALPARCELS.PARCELLAIRE_EXPRESS", "PCI%20vecteur", "image/png")),
+    },
+    layers: [
+      { id: "fond-blanc", type: "background", paint: { "background-color": "#f9f9f9" } },
+      { id: "plan", type: "raster", source: "plan", paint: { "raster-saturation": -0.6, "raster-opacity": 0.75 } },
+      { id: "ortho", type: "raster", source: "ortho", layout: { visibility: "none" } },
+      { id: "cadastre", type: "raster", source: "cadastre", layout: { visibility: "none" }, paint: { "raster-opacity": 0.7 } },
+    ],
+  },
+});
+carte.addControl(new maplibregl.NavigationControl(), "top-right");
+carte.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+const largeur = ["interpolate", ["linear"], ["zoom"],
+  14, 0.8, 17, ["+", 1.2, ["/", ["coalesce", ["get", "dn"], 150], 250]],
+  20, ["+", 2.5, ["/", ["coalesce", ["get", "dn"], 150], 100]]];
+const couleurClasse = ["match", ["get", "classe"], "A", CLASSES.A, "B", CLASSES.B, CLASSES.C];
+
+// « style.load » plutôt que « load » : les couches du réseau ne dépendent pas des tuiles du fond.
+carte.on("style.load", () => {
+  carte.addSource("emprise", { type: "geojson", data: D.emprise });
+  carte.addLayer({ id: "emprise", type: "line", source: "emprise",
+                   paint: { "line-color": "#191919", "line-width": 1, "line-dasharray": [4, 3], "line-opacity": 0.5 } });
+  for (const nom of ["canalisations", "regards", "ouvrages", "branchements", "anomalies"]) {
+    carte.addSource(nom, { type: "geojson", data: D[nom] });
+  }
+  for (const [code, style] of Object.entries(RESEAUX)) {
+    carte.addLayer({ id: "branchements-" + code, type: "line", source: "branchements", minzoom: 16,
+                     filter: ["==", ["get", "reseau"], code],
+                     paint: { "line-color": style.couleur, "line-width": 0.8, "line-opacity": 0.8 } });
+  }
+  for (const [code, style] of Object.entries(RESEAUX)) {
+    carte.addLayer({ id: "canalisations-" + code, type: "line", source: "canalisations",
+                     filter: ["==", ["get", "reseau"], code],
+                     layout: { "line-cap": "butt" },
+                     paint: { "line-color": style.couleur, "line-width": largeur,
+                              ...(TRAITS[style.trait] ? { "line-dasharray": TRAITS[style.trait] } : {}) } });
+  }
+  carte.addLayer({ id: "regards", type: "circle", source: "regards", minzoom: 16,
+                   paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 16, 2.5, 20, 6],
+                            "circle-color": "#ffffff", "circle-stroke-width": 1.2,
+                            "circle-stroke-color": ["match", ["get", "reseau"],
+                              ...Object.entries(RESEAUX).flatMap(([c, s]) => [c, s.couleur]), "#191919"] } });
+  carte.addLayer({ id: "ouvrages", type: "circle", source: "ouvrages", minzoom: 15,
+                   paint: { "circle-radius": ["match", ["get", "type"], "Compteur", 2, 4],
+                            "circle-color": ["match", ["get", "reseau"],
+                              ...Object.entries(RESEAUX).flatMap(([c, s]) => [c, s.couleur]), "#191919"],
+                            "circle-stroke-width": 1, "circle-stroke-color": "#ffffff" } });
+  carte.addLayer({ id: "anomalies", type: "circle", source: "anomalies",
+                   paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 4, 19, 8],
+                            "circle-color": ["match", ["get", "gravite"],
+                              ...Object.entries(GRAVITES).flat(), "#666666"],
+                            "circle-stroke-width": 2, "circle-stroke-color": "#ffffff" } });
+  brancher();
+});
+
+function ligne(nom, valeur, unite) {
+  if (valeur === null || valeur === undefined || valeur === "") valeur = "non renseigné";
+  else if (typeof valeur === "number") valeur = valeur.toLocaleString("fr-FR") + (unite ? " " + unite : "");
+  return "<tr><td>" + nom + "</td><td>" + String(valeur).replace(/[<>&]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])) + "</td></tr>";
+}
+const FICHES = {
+  canalisations: p => "<strong>Canalisation " + p.code + "</strong><table>" + ligne("Réseau", RESEAUX[p.reseau].libelle) +
+    ligne("Matériau", p.materiau) + ligne("Diamètre", p.dn, "mm") + ligne("Écoulement", p.mode) +
+    ligne("Fil d'eau amont", p.fe_amont, "m") + ligne("Fil d'eau aval", p.fe_aval, "m") + ligne("Pente", p.pente, "%") +
+    ligne("Longueur", p.longueur, "m") + ligne("Année de pose", p.annee ? String(p.annee) : null) +
+    ligne("Classe de précision", p.classe) + ligne("Source", p.source) + "</table>",
+  regards: p => "<strong>Regard " + p.code + "</strong><table>" + ligne("Réseau", RESEAUX[p.reseau].libelle) +
+    ligne("Cote terrain", p.z_tn, "m NGF") + ligne("Cote radier", p.z_radier, "m NGF") + ligne("Profondeur", p.profondeur, "m") +
+    ligne("Classe de précision", p.classe) + ligne("Source", p.source) + "</table>",
+  ouvrages: p => "<strong>" + p.type + " " + p.code + "</strong><table>" + ligne("Réseau", RESEAUX[p.reseau].libelle) +
+    ligne("Nom", p.nom) + ligne("Cote terrain", p.z_tn, "m NGF") + ligne("Cote radier", p.z_radier, "m NGF") +
+    ligne("Classe de précision", p.classe) + "</table>",
+  branchements: p => "<strong>Branchement " + p.code + "</strong><table>" + ligne("Réseau", RESEAUX[p.reseau].libelle) +
+    ligne("Parcelle", p.parcelle) + ligne("Diamètre", p.dn, "mm") + ligne("Sur la canalisation", p.canalisation) + "</table>",
+  anomalies: p => "<strong>Anomalie " + p.gravite.toLowerCase() + " : " + p.regle + "</strong><table>" +
+    ligne("Contrôle", p.libelle) + ligne("Objet", p.objet) + ligne("Constat", p.message) + "</table>",
+};
+const COUCHES_CLIQUABLES = ["anomalies", "ouvrages", "regards",
+  ...Object.keys(RESEAUX).map(c => "canalisations-" + c), ...Object.keys(RESEAUX).map(c => "branchements-" + c)];
+
+function ouvrirFiche(couche, entite, position) {
+  const nom = couche.split("-")[0];
+  new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(position).setHTML(FICHES[nom](entite.properties)).addTo(carte);
+}
+
+function brancher() {
+  carte.on("click", e => {
+    // Zone de clic élargie à 6 pixels : une conduite fine reste facile à sélectionner.
+    const zone = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
+    const trouvees = carte.queryRenderedFeatures(zone, { layers: COUCHES_CLIQUABLES });
+    if (trouvees.length) ouvrirFiche(trouvees[0].layer.id, trouvees[0], e.lngLat);
+  });
+  for (const id of COUCHES_CLIQUABLES) {
+    carte.on("mouseenter", id, () => { carte.getCanvas().style.cursor = "pointer"; });
+    carte.on("mouseleave", id, () => { carte.getCanvas().style.cursor = ""; });
+  }
+  document.querySelectorAll("[data-reseau]").forEach(c => c.addEventListener("change", majVisibilite));
+  document.querySelectorAll("[data-gravite]").forEach(c => c.addEventListener("change", majAnomalies));
+  document.getElementById("branchements").addEventListener("change", majVisibilite);
+  document.getElementById("noeuds").addEventListener("change", majVisibilite);
+  document.querySelectorAll("[name=theme]").forEach(c => c.addEventListener("change", majTheme));
+  document.querySelectorAll("[name=fond]").forEach(c => c.addEventListener("change", majFond));
+  document.getElementById("cadastre").addEventListener("change", e =>
+    carte.setLayoutProperty("cadastre", "visibility", e.target.checked ? "visible" : "none"));
+  document.getElementById("recherche").addEventListener("submit", rechercher);
+}
+
+function visible(oui) { return oui ? "visible" : "none"; }
+function majVisibilite() {
+  const actifs = [...document.querySelectorAll("[data-reseau]:checked")].map(c => c.dataset.reseau);
+  const avecBranchements = document.getElementById("branchements").checked;
+  for (const code of Object.keys(RESEAUX)) {
+    carte.setLayoutProperty("canalisations-" + code, "visibility", visible(actifs.includes(code)));
+    carte.setLayoutProperty("branchements-" + code, "visibility", visible(avecBranchements && actifs.includes(code)));
+  }
+  const noeuds = document.getElementById("noeuds").checked;
+  const filtre = ["in", ["get", "reseau"], ["literal", actifs]];
+  for (const id of ["regards", "ouvrages"]) {
+    carte.setLayoutProperty(id, "visibility", visible(noeuds));
+    carte.setFilter(id, filtre);
+  }
+}
+function majAnomalies() {
+  const actives = [...document.querySelectorAll("[data-gravite]:checked")].map(c => c.dataset.gravite);
+  carte.setFilter("anomalies", ["in", ["get", "gravite"], ["literal", actives]]);
+}
+function majTheme() {
+  const parClasse = document.querySelector("[name=theme]:checked").value === "classe";
+  document.getElementById("legende-classes").hidden = !parClasse;
+  for (const [code, style] of Object.entries(RESEAUX)) {
+    carte.setPaintProperty("canalisations-" + code, "line-color", parClasse ? couleurClasse : style.couleur);
+  }
+}
+function majFond() {
+  const fond = document.querySelector("[name=fond]:checked").value;
+  carte.setLayoutProperty("plan", "visibility", visible(fond === "plan"));
+  carte.setLayoutProperty("ortho", "visibility", visible(fond === "ortho"));
+}
+
+function centre(geometrie) {
+  if (geometrie.type === "Point") return geometrie.coordinates;
+  const c = geometrie.coordinates;
+  return c[Math.floor(c.length / 2)];
+}
+function rechercher(e) {
+  e.preventDefault();
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  const message = document.getElementById("message");
+  for (const nom of ["canalisations", "regards", "ouvrages", "branchements"]) {
+    const entite = D[nom].features.find(f => f.properties.code === code);
+    if (entite) {
+      const position = centre(entite.geometry);
+      carte.flyTo({ center: position, zoom: 19 });
+      new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(position).setHTML(FICHES[nom](entite.properties)).addTo(carte);
+      message.textContent = "";
+      return;
+    }
+  }
+  message.textContent = "Aucun objet ne porte le code " + code + ".";
+}
+</script>
+</body>
+</html>

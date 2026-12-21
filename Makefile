@@ -7,7 +7,7 @@ UV := uv run
 .DEFAULT_GOAL := aide
 .PHONY: aide installer bdd-demarrer bdd-arreter bdd-reinitialiser pgadmin verifier-bdd \
 	bdd-init dictionnaire diagrammes telecharger figer-extrait donnees integration controles \
-	raepa lint formater tests tout nettoyer
+	raepa valorisation lint formater tests tout nettoyer
 
 aide: ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -66,6 +66,9 @@ controles: ## Contrôle qualité, corrections automatiques, rapport ISO 19157 et
 raepa: ## Exporte le patrimoine au format RAEPA v1.1 (GeoPackage et Shapefile)
 	$(UV) hydrosig export-raepa
 
+valorisation: ## Atlas PDF (PyQGIS), fiches, profils en long, DXF, carte web et tableau de bord
+	$(UV) hydrosig valoriser
+
 lint: ## Analyse statique et contrôle du formatage (ruff)
 	$(UV) ruff check .
 	$(UV) ruff format --check .
@@ -77,7 +80,7 @@ formater: ## Formate le code Python (ruff)
 tests: ## Lance les tests (pytest)
 	$(UV) pytest
 
-tout: installer bdd-demarrer bdd-init donnees integration controles raepa lint tests ## Chaîne complète
+tout: installer bdd-demarrer bdd-init donnees integration controles raepa valorisation lint tests ## Chaîne complète
 
 nettoyer: ## Supprime les sorties générées et les caches
 	rm -rf sorties .pytest_cache .ruff_cache
