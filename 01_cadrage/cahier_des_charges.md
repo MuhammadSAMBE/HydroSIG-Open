@@ -55,21 +55,21 @@ Chaque exigence porte un identifiant repris dans la [matrice de traçabilité](n
 
 ### 5.1 Préparation et collecte
 
-- **EX-01.** Le titulaire analyse la base existante avant toute intervention. Il remet un état initial : volumes, classes de précision, attributs manquants.
-- **EX-02.** Le titulaire prépare un projet QGIS de terrain utilisable hors connexion sur tablette, avec QField. Le patrimoine y est en lecture seule. Les saisies passent par des formulaires à listes de valeurs.
-- **EX-03.** Les regards d'assainissement du secteur sont levés au GNSS. L'incertitude annoncée du point ne dépasse pas 10 cm en planimétrie et en altimétrie. Le levé donne la cote du tampon et la profondeur au radier.
+- EX-01. Le titulaire analyse la base existante avant toute intervention. Il remet un état initial : volumes, classes de précision, attributs manquants.
+- EX-02. Le titulaire prépare un projet QGIS de terrain utilisable hors connexion sur tablette, avec QField. Le patrimoine y est en lecture seule. Les saisies passent par des formulaires à listes de valeurs.
+- EX-03. Les regards d'assainissement du secteur sont levés au GNSS. L'incertitude annoncée du point ne dépasse pas 10 cm en planimétrie et en altimétrie. Le levé donne la cote du tampon et la profondeur au radier.
 
 ### 5.2 Intégration
 
-- **EX-04.** Chaque fichier reçu est tracé : nom, empreinte, date, nombre d'objets lus, intégrés et rejetés. Un fichier déjà intégré n'est pas intégré une seconde fois.
-- **EX-05.** Un point levé n'est rattaché à un regard que sans ambiguïté. Un point ambigu ou isolé est listé, il n'est pas intégré.
-- **EX-06.** Les récolements DXF sont intégrés sans ressaisie. Une canalisation dont une extrémité est à plus de 10 cm de son regard est rejetée. Un plan hors Lambert 93 est refusé.
-- **EX-07.** Le plan de 1978 est géoréférencé sur au moins 4 points de calage. L'erreur moyenne quadratique (RMS) ne dépasse pas 1 m. Le résidu de chaque point est communiqué.
+- EX-04. Chaque fichier reçu est tracé : nom, empreinte, date, nombre d'objets lus, intégrés et rejetés. Un fichier déjà intégré n'est pas intégré une seconde fois.
+- EX-05. Un point levé n'est rattaché à un regard que sans ambiguïté. Un point ambigu ou isolé est listé, il n'est pas intégré.
+- EX-06. Les récolements DXF sont intégrés sans ressaisie. Une canalisation dont une extrémité est à plus de 10 cm de son regard est rejetée. Un plan hors Lambert 93 est refusé.
+- EX-07. Le plan de 1978 est géoréférencé sur au moins 4 points de calage. L'erreur moyenne quadratique (RMS) ne dépasse pas 1 m. Le résidu de chaque point est communiqué.
 
 ### 5.3 Contrôle qualité
 
-- **EX-08.** Les contrôles portent sur la topologie, les attributs, la topographie et la cohérence hydraulique. Chaque règle a un code, une gravité et un seuil écrit. Elle est rattachée à un élément de qualité de la norme ISO 19157.
-- **EX-09.** Les seuils minimaux sont les suivants :
+- EX-08. Les contrôles portent sur la topologie, les attributs, la topographie et la cohérence hydraulique. Chaque règle a un code, une gravité et un seuil écrit. Elle est rattachée à un élément de qualité de la norme ISO 19157.
+- EX-09. Les seuils minimaux sont les suivants :
 
 | Contrôle | Seuil |
 |---|---|
@@ -79,18 +79,18 @@ Chaque exigence porte un identifiant repris dans la [matrice de traçabilité](n
 | Pente minimale | 0,5 % en EU, 0,4 % en UNI et EP |
 | Fil d'eau d'une canalisation sous le radier de son regard | 10 cm |
 
-- **EX-10.** Les corrections sans ambiguïté sont automatiques et tracées : extrémité recollée à moins de 10 cm, doublon supprimé. Toute autre anomalie est remise au maître d'ouvrage avec sa position et un message lisible.
-- **EX-11.** Les anomalies sont vérifiées sur le terrain quand c'est possible. Une anomalie déclarée sans objet est justifiée par écrit.
+- EX-10. Les corrections sans ambiguïté sont automatiques et tracées : extrémité recollée à moins de 10 cm, doublon supprimé. Toute autre anomalie est remise au maître d'ouvrage avec sa position et un message lisible.
+- EX-11. Les anomalies sont vérifiées sur le terrain quand c'est possible. Une anomalie déclarée sans objet est justifiée par écrit.
 
 ### 5.4 Livrables
 
-- **EX-12.** Export au géostandard RAEPA v1.1, en GeoPackage et en Shapefile, conforme aux listes de valeurs du standard.
-- **EX-13.** Atlas des réseaux au 1/1000, en planches A3 avec tableau d'assemblage et légende.
-- **EX-14.** Fiches des ouvrages singuliers : postes de refoulement, déversoirs d'orage, exutoires.
-- **EX-15.** Profils en long des principaux collecteurs gravitaires EU et EP.
-- **EX-16.** Plan DXF : un calque par réseau et par type d'objet, couleurs de la norme NF P 98-332, blocs à attributs.
-- **EX-17.** Rapport qualité structuré selon la norme ISO 19157, avec un taux de non-conformité par élément de qualité.
-- **EX-18.** Carte web consultable sans logiciel SIG, avec recherche d'un objet par son code.
+- EX-12. Export au géostandard RAEPA v1.1, en GeoPackage et en Shapefile, conforme aux listes de valeurs du standard.
+- EX-13. Atlas des réseaux au 1/1000, en planches A3 avec tableau d'assemblage et légende.
+- EX-14. Fiches des ouvrages singuliers : postes de refoulement, déversoirs d'orage, exutoires.
+- EX-15. Profils en long des principaux collecteurs gravitaires EU et EP.
+- EX-16. Plan DXF : un calque par réseau et par type d'objet, couleurs de la norme NF P 98-332, blocs à attributs.
+- EX-17. Rapport qualité structuré selon la norme ISO 19157, avec un taux de non-conformité par élément de qualité.
+- EX-18. Carte web consultable sans logiciel SIG, avec recherche d'un objet par son code.
 
 ## 6. Réception
 

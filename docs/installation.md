@@ -25,7 +25,7 @@ make tout           # chaîne complète, lint et tests
 
 La base n'écoute que sur la machine locale (`127.0.0.1`). Le port 5434 évite le conflit avec un PostgreSQL déjà installé sur 5432. Pour le changer, modifier `POSTGRES_PORT` dans `.env`.
 
-`make tout` dure environ 3 minutes sur un Mac à puce Apple avec QGIS installé, tests compris. Avec le repli Docker pour QGIS, l'atlas seul prend environ 3 minutes : l'image n'existe qu'en amd64 et elle est émulée.
+`make tout` dure un peu plus de 2 minutes sur un Mac à puce Apple avec QGIS installé, tests compris, une fois les images Docker téléchargées. Avec le repli Docker pour QGIS, l'atlas seul prend environ 3 minutes : l'image n'existe qu'en amd64 et elle est émulée.
 
 ## QGIS
 
