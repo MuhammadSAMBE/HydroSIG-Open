@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+{%- comment -%}
+Gabarit des pages Markdown publiées sur GitHub Pages.
+Seul docs/ est publié : un lien relatif qui en sort (« ../02_bdd/... ») mènerait à une page
+absente. Il est réécrit à la construction vers le même fichier sur GitHub, sans JavaScript.
+{%- endcomment -%}
+{%- assign vers_depot = 'href="' | append: site.github.repository_url | append: '/blob/main/' -%}
+{%- assign page_html = content | replace: 'href="../', vers_depot -%}
+<html lang="{{ site.lang | default: 'fr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+  <style>
+    .navigation { font-size: 14px; margin-bottom: 24px; }
+    pre.mermaid { background: transparent; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container-lg px-3 my-5 markdown-body">
+    <p class="navigation">
+      <a href="{{ '/' | relative_url }}">HydroSIG Open</a> ·
+      <a href="{{ site.github.repository_url }}">Dépôt GitHub</a> ·
+      <a href="{{ site.github.repository_url }}/blob/main/docs/{{ page.path }}">Source de cette page</a>
+    </p>
+    {{ page_html }}
+  </div>
+  {%- if content contains 'language-mermaid' %}
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+          integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
+          crossorigin="anonymous"></script>
+  <script>
+    // Kramdown rend un bloc ```mermaid en <pre><code class="language-mermaid"> :
+    // Mermaid attend le texte brut dans un <pre class="mermaid">.
+    document.querySelectorAll("pre > code.language-mermaid").forEach(function (code) {
+      var bloc = document.createElement("pre");
+      bloc.className = "mermaid";
+      bloc.textContent = code.textContent;
+      code.parentElement.replaceWith(bloc);
+    });
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"
+    });
+    mermaid.run();
+  </script>
+  {%- endif %}
+</body>
+</html>

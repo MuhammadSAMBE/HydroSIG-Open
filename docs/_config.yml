@@ -1,0 +1,9 @@
+# Configuration de GitHub Pages pour le dossier docs/.
+# Les pages Markdown passent par _layouts/default.html ; les pages HTML (accueil,
+# carte, tableau de bord) n'ont pas d'en-tête YAML et sont publiées telles quelles.
+title: HydroSIG Open
+description: Chaîne open source de géoréférencement, de contrôle qualité et de valorisation des réseaux d'eau (réseau fictif)
+lang: fr
+theme: jekyll-theme-primer
+exclude:
+  - README.md
